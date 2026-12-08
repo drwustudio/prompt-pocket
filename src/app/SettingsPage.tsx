@@ -5,8 +5,10 @@ import { SUPPORT_URL } from '../modules/support/config';
 import { toast } from '../ui/toast';
 import android1 from './guide/android-1.webp';
 import android2 from './guide/android-2.webp';
+import android3 from './guide/android-3.webp';
 import ios1 from './guide/ios-1.webp';
 import ios2 from './guide/ios-2.webp';
+import ios3 from './guide/ios-3.webp';
 
 // 仿真示意圖由配圖員產生；換網域時圖裡的網址要一起換。
 const GUIDES = [
@@ -16,6 +18,7 @@ const GUIDES = [
     steps: [
       { text: '分享', image: ios1, alt: 'Safari 底部工具列中間的分享按鈕' },
       { text: '加入主畫面', image: ios2, alt: '分享選單裡的「加入主畫面」' },
+      { text: '完成', image: ios3, alt: '主畫面上出現 Prompt 口袋圖示' },
     ],
   },
   {
@@ -24,6 +27,7 @@ const GUIDES = [
     steps: [
       { text: '選單 ⋮', image: android1, alt: 'Chrome 右上角的三點選單' },
       { text: '加到主畫面', image: android2, alt: '選單裡的「加到主畫面」' },
+      { text: '完成', image: android3, alt: '主畫面上出現 Prompt 口袋圖示' },
     ],
   },
 ];
