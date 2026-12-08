@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><title>兩層分類示意</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1260px;padding:24px 28px;background:#d9d6d1;font-family:"Microsoft JhengHei",sans-serif;display:flex;gap:30px}
+.label{font-size:18px;font-weight:700;color:#111;margin-bottom:10px}
+.p{width:380px;height:800px;border-radius:34px;overflow:hidden;position:relative;color:#f7f5f2;
+ background:radial-gradient(60% 40% at 0% 0%,#3d1f17,transparent 70%),radial-gradient(60% 40% at 100% 35%,#152c3a,transparent 70%),#09080a}
+.in{padding:22px 18px}
+.glass{background:rgba(52,48,56,.55);border:1px solid rgba(255,255,255,.13);backdrop-filter:blur(28px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+h1{font-size:34px}.muted{color:#bdb8b3;font-size:13px}
+.search{border-radius:15px;padding:11px 14px;margin-top:12px;font-size:14px;color:#bdb8b3}
+.seg{display:flex;border-radius:99px;padding:4px;margin-top:10px}
+.seg span{flex:1;text-align:center;padding:8px 0;font-size:14px;border-radius:99px}
+.seg .on{background:#f7f5f2;color:#131116;font-weight:700}
+.roll{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 8px;font-size:17px;font-weight:700}
+.roll small{font-size:12px;color:#bdb8b3;font-weight:400}
+.strip{display:flex;gap:8px;width:520px}
+.frame{width:140px;height:158px;border-radius:14px;position:relative;overflow:hidden;flex:none;padding:12px;font-size:12px;line-height:1.7;color:#fffc}
+.tag{position:absolute;left:8px;top:8px;border-radius:99px;padding:3px 9px;font-size:11px}
+.a{background:linear-gradient(165deg,#2d4a73,#f08a4b)}.b{background:linear-gradient(165deg,#0d2236,#7a2f6b)}
+.c{background:radial-gradient(120% 90% at 20% 0%,#4b8a55,#15231c 60%,#0b0a0c)}.d{background:linear-gradient(165deg,#9fb7c9,#b88e6e)}
+.e{background:linear-gradient(165deg,#caa27a,#5a3526)}.f{background:#242127}
+.fab{position:absolute;left:50%;transform:translateX(-50%);bottom:20px;padding:0 30px;height:54px;border-radius:99px;display:grid;place-items:center;background:#f7f5f2;color:#131116;font-weight:700;box-shadow:0 10px 28px #0009;white-space:nowrap}
+label{display:block;font-size:14px;font-weight:700;margin:16px 0 8px}
+label small{font-weight:400;color:#bdb8b3;margin-left:6px}
+.field{border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.13);padding:12px 14px;font-size:14px;color:#bdb8b3;line-height:1.8}
+.paste{float:right;font-size:13px;font-weight:700;color:#f7f5f2;border-radius:99px;padding:3px 12px;background:rgba(255,255,255,.16)}
+.drop{height:112px;display:grid;place-items:center;border-style:dashed}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{padding:9px 15px;border-radius:99px;font-size:14px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.13)}
+.chips .on{background:#f7f5f2;color:#131116;font-weight:700}
+.chips.two span{flex:1;text-align:center;border-radius:15px;padding:11px 0;line-height:1.5}
+.chips.two small{display:block;font-size:11px;opacity:.7;font-weight:400}
+.more{margin-top:18px;font-size:14px;display:flex;justify-content:space-between;border-radius:15px;padding:12px 14px}
+.btn{height:52px;border-radius:17px;display:grid;place-items:center;margin-top:12px;font-weight:700;background:#f7f5f2;color:#131116}
+.btn.g{background:rgba(255,255,255,.09);color:#f7f5f2;border:1px solid rgba(255,255,255,.13)}
+.hero{height:380px;background:linear-gradient(165deg,#2d4a73,#f08a4b)}
+.back{position:absolute;left:14px;top:14px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:24px}
+.panel{position:relative;margin:-36px 8px 0;border-radius:30px;padding:20px 18px}
+.panel h2{font-size:21px}
+.remind{border-radius:16px;padding:11px 14px;font-size:13px;color:#ffe0a3;line-height:1.7;margin-top:12px;background:rgba(255,200,90,.12);border:1px solid rgba(255,200,90,.3)}
+.text{font-size:15px;line-height:1.9;margin-top:12px}
+</style></head><body>
+
+<section><div class="label">① 收藏庫：看圖找</div><div class="p"><div class="in">
+<h1>收藏庫</h1>
+<div class="search glass">搜尋標題、內容、風格</div>
+<div class="seg glass"><span class="on">全部</span><span>改照片</span><span>生新圖</span></div>
+<div class="roll">未分類<small>2 則，點進去整理</small></div>
+<div class="strip"><div class="frame f">（沒放圖的，顯示 prompt 開頭文字）</div><div class="frame e"></div></div>
+<div class="roll">人像<small>3 則</small></div>
+<div class="strip"><div class="frame a"><span class="tag glass">改照片</span></div><div class="frame d"><span class="tag glass">改照片</span></div><div class="frame b"><span class="tag glass">生新圖</span></div></div>
+<div class="roll">風景<small>3 則</small></div>
+<div class="strip"><div class="frame c"><span class="tag glass">生新圖</span></div><div class="frame b"><span class="tag glass">生新圖</span></div><div class="frame a"><span class="tag glass">改照片</span></div></div>
+</div><div class="fab">＋ 新增</div></div></section>
+
+<section><div class="label">② 新增：貼上就能存</div><div class="p"><div class="in">
+<h1 style="font-size:28px">新增</h1>
+<label>prompt<span class="paste">貼上</span></label>
+<div class="field" style="height:112px">超寫實的黃昏雲層，天空由金黃漸層到深藍，人物保持明亮……</div>
+<label>範例圖<small>可不放</small></label>
+<div class="field drop">＋ 選一張</div>
+<label>怎麼用<small>可不選</small></label>
+<div class="chips two"><span class="on">改照片<small>要上傳自己的照片</small></span><span>生新圖<small>貼上就能用</small></span></div>
+<label>拍什麼<small>不選就放「未分類」</small></label>
+<div class="chips"><span class="on">人像</span><span>商品</span><span>風景</span><span>插畫</span><span>頭貼</span><span>＋ 自訂</span></div>
+<div class="more glass"><span>更多：標題、風格、來源</span><span>⌄</span></div>
+<div class="btn">存到收藏庫</div>
+</div></div></section>
+
+<section><div class="label">③ 使用：複製就走</div><div class="p">
+<div class="hero"><div class="back glass">‹</div></div>
+<div class="panel glass"><h2>黃昏天空氛圍</h2><div class="muted">人像・改照片</div>
+<div class="remind">這則要改照片：到 ChatGPT 後，先上傳你的照片，再貼上。</div>
+<div class="text">超寫實的黃昏雲層，天空由金黃漸層到深藍，人物與前景保持明亮……</div>
+<div class="btn">複製 prompt</div>
+<div class="btn g">開啟 ChatGPT</div></div></div></section>
+</body></html>
