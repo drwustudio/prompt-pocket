@@ -1,5 +1,5 @@
-const CACHE = 'prompt-pocket-bc9534046c';
-const FILES = ["./","./assets/index-hiLbFXDP.js","./assets/index-BP3-RC9V.css","./manifest.webmanifest","./icon-192.png"];
+const CACHE = 'prompt-pocket-9943e3f8e5';
+const FILES = ["./","./assets/index-Cnos3yyg.js","./assets/index-DLcvQcXL.css","./manifest.webmanifest","./icon-192.png"];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES)).then(() => self.skipWaiting()));
