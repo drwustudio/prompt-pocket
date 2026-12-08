@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><title>投稿區示意</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1260px;padding:24px 28px;background:#d9d6d1;font-family:"Microsoft JhengHei",sans-serif;display:flex;gap:30px}
+.label{font-size:18px;font-weight:700;color:#111;margin-bottom:10px}
+.p{width:380px;height:780px;border-radius:34px;overflow:hidden;position:relative;color:#f7f5f2;
+ background:radial-gradient(60% 40% at 0% 0%,#3d1f17,transparent 70%),radial-gradient(60% 40% at 100% 35%,#152c3a,transparent 70%),#09080a}
+.in{padding:22px 18px}
+.glass{background:rgba(52,48,56,.55);border:1px solid rgba(255,255,255,.13);backdrop-filter:blur(28px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+h1{font-size:34px;margin-bottom:4px}.muted{color:#bdb8b3;font-size:13px}
+.seg{display:flex;border-radius:99px;padding:4px;margin:14px 0 16px}
+.seg span{flex:1;text-align:center;padding:9px 0;font-size:14px;border-radius:99px}
+.seg .on{background:#f7f5f2;color:#131116;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{height:232px;border-radius:18px;position:relative;overflow:hidden;padding:14px 12px;font-size:13px;line-height:1.8;color:#fffc}
+.cap{position:absolute;left:7px;right:7px;bottom:7px;border-radius:13px;padding:7px 10px;line-height:1.4}
+.cap b{display:block;font-size:13px}.cap small{font-size:11px;color:#cfc9c4}
+.a{background:linear-gradient(165deg,#2d4a73,#f08a4b)}.b{background:linear-gradient(165deg,#0d2236,#7a2f6b)}
+.c{background:radial-gradient(120% 90% at 20% 0%,#4b8a55,#15231c 60%,#0b0a0c)}.d{background:linear-gradient(165deg,#9fb7c9,#b88e6e)}
+.fab{position:absolute;left:50%;transform:translateX(-50%);bottom:20px;padding:0 28px;height:54px;border-radius:99px;display:grid;place-items:center;background:#f7f5f2;color:#131116;font-weight:700;box-shadow:0 10px 28px #0009;white-space:nowrap}
+.hero{height:330px;background:linear-gradient(165deg,#2d4a73,#f08a4b);position:relative}
+.back{position:absolute;left:14px;top:14px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:24px}
+.panel{position:relative;margin:-36px 8px 0;border-radius:30px;padding:20px 18px}
+.panel h2{font-size:21px}
+.text{font-size:15px;line-height:1.9;margin-top:10px;white-space:pre-line}
+.btn{height:52px;border-radius:17px;display:grid;place-items:center;margin-top:12px;font-weight:700;background:#f7f5f2;color:#131116}
+.btn.g{background:rgba(255,255,255,.09);color:#f7f5f2;border:1px solid rgba(255,255,255,.13)}
+.row{display:flex;gap:10px}.row .btn{flex:1}
+.report{text-align:center;margin-top:12px;font-size:12px;color:#bdb8b3;text-decoration:underline}
+label{display:block;font-size:13px;color:#bdb8b3;margin:13px 0 6px}
+.field{border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.13);padding:12px 14px;font-size:14px;color:#bdb8b3}
+.check{display:flex;gap:10px;font-size:13px;margin-top:16px;line-height:1.6}
+.check i{width:20px;height:20px;border-radius:6px;border:2px solid #f7f5f2;flex:none}
+.note{border-radius:16px;padding:12px 14px;font-size:13px;color:#ffe0a3;line-height:1.7;margin-top:12px}
+</style></head><body>
+
+<section><div class="label">① 投稿牆</div><div class="p"><div class="in">
+<h1>投稿牆</h1><div class="muted">大家分享的 prompt，原文收錄</div>
+<div class="seg glass"><span>收藏庫</span><span class="on">投稿牆</span></div>
+<div class="grid">
+<div class="card a"><div class="cap glass"><b>黃昏天空氛圍</b><small>投稿者暱稱・需上傳照片</small></div></div>
+<div class="card b"><div class="cap glass"><b>雨夜霓虹街頭</b><small>投稿者暱稱</small></div></div>
+<div class="card c">（沒有範例圖的投稿，直接顯示 prompt 開頭文字）<div class="cap glass"><b>手繪插畫頭貼</b><small>投稿者暱稱</small></div></div>
+<div class="card d"><div class="cap glass"><b>清晨逆光側臉</b><small>投稿者暱稱・需上傳照片</small></div></div>
+</div></div><div class="fab">＋ 我要投稿</div></div></section>
+
+<section><div class="label">② 查看與收藏</div><div class="p">
+<div class="hero"><div class="back glass">‹</div></div>
+<div class="panel glass"><h2>黃昏天空氛圍</h2><div class="muted">投稿者暱稱・需上傳照片</div>
+<div class="text">（這裡顯示投稿的 prompt 原文，一字不改。）
+
+超寫實的黃昏雲層，天空由金黃漸層到深藍，人物與前景保持明亮……</div>
+<div class="btn">加到收藏庫</div>
+<div class="row"><div class="btn g">複製</div><div class="btn g">開啟 ChatGPT</div></div>
+<div class="report">檢舉或要求下架</div></div></div></section>
+
+<section><div class="label">③ 投稿</div><div class="p"><div class="in">
+<h1 style="font-size:28px">投稿</h1><div class="muted">審核通過後才會出現在投稿牆</div>
+<label>prompt 原文（必填）</label><div class="field" style="height:140px">貼上完整內容</div>
+<label>標題</label><div class="field">例如：黃昏天空氛圍</div>
+<label>你的暱稱</label><div class="field">顯示在投稿牆上</div>
+<label>範例圖（可不放）</label><div class="field" style="height:84px;display:grid;place-items:center;border-style:dashed">＋ 選一張</div>
+<div class="check"><i></i><span>這是我寫的，或已取得原作者同意公開分享</span></div>
+<div class="note glass">投稿會送出到我們這裡並公開顯示。「收藏庫」裡的筆記仍只在你的手機。</div>
+<div class="btn">送出投稿</div>
+</div></div></section>
+</body></html>

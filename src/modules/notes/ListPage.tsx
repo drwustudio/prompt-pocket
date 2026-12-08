@@ -88,7 +88,7 @@ export function ListPage({ onOpen, onNew, onSettings }: { onOpen: (id: string) =
 
       <header className="head">
         <div className="top">
-          <h1>暗房</h1>
+          <h1>收藏庫</h1>
           <button type="button" className="chip glass" onClick={onSettings}>設定</button>
         </div>
         <p className="status">僅存於本機 · 上次備份：{lastBackup ? new Date(lastBackup).toLocaleDateString('zh-TW') : '尚未備份'}</p>
@@ -123,7 +123,7 @@ export function ListPage({ onOpen, onNew, onSettings }: { onOpen: (id: string) =
         <p className="empty">讀取中…</p>
       ) : visible.length === 0 ? (
         <div className="empty">
-          <p>{all.length ? '沒有符合的筆記。' : '底片還是空的，把看到的好 prompt 貼進來吧。'}</p>
+          <p>{all.length ? '沒有符合的筆記。' : '收藏庫還是空的，把看到的好 prompt 貼進來吧。'}</p>
           <button type="button" className="btn glass" onClick={all.length ? () => setQuery('') : onNew}>
             {all.length ? '清除搜尋條件' : '貼上第一組'}
           </button>
