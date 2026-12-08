@@ -14,10 +14,11 @@
 - [x] 編輯頁標籤下拉可直接新建；ChatGPT 按鈕改開 App（實機待確認）
 - [x] 圖示 A、仿真教學畫面
 - [x] 「完成」步驟畫面
-- [ ] 掛 leyi.com.tw 子網域（等業主定名稱、加 DNS；換網域後教學圖網址要改）
+- [x] 掛網域 drwustudio.leyi.com.tw（總站 repo：drwustudio/drwustudio.github.io）
+- [ ] 教學圖網址改新（配圖員製作中）
 - [x] 主畫面版的更新按鈕與設定頁「檢查更新」
 - [x] 設定頁改版（黃底重點、右側圖示、分類）、自動更新開關
 - [ ] 業主手機試用，記下「存」卡在哪
 - [ ] 評估 Supabase（試用後決定）
 - [ ] 業主同意後併入 main
-- [x] 試用上線：https://drwustudio.github.io/prompt-pocket/（gh-pages 分支放建置成品，改版後要重新發布）
+- [x] 試用上線：https://drwustudio.leyi.com.tw/prompt-pocket/（gh-pages 分支放建置成品，改版後要重新發布）
