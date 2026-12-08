@@ -1,6 +1,7 @@
 import gsap from 'gsap';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { getPref, setPref } from '../core/prefs';
+import { applyUpdate, hasUpdate } from '../core/update';
 import { isStandalone } from '../modules/backup/transfer';
 import { EditPage } from '../modules/notes/EditPage';
 import { cachedNote, ListPage } from '../modules/notes/ListPage';
@@ -37,6 +38,26 @@ function Page() {
   return <ListPage onOpen={(noteId) => go(`/p/${noteId}`)} onNew={() => go('/new')} onSettings={() => go('/settings')} />;
 }
 
+/** 打開或切回 App 時檢查一次；只在首頁和設定頁提示，避免打斷正在輸入的內容。 */
+function UpdatePrompt() {
+  const [ready, setReady] = useState(false);
+  const section = usePath().split('/')[1];
+  useEffect(() => {
+    const check = () => {
+      if (document.visibilityState === 'visible') hasUpdate().then(setReady, () => {});
+    };
+    check();
+    document.addEventListener('visibilitychange', check);
+    return () => document.removeEventListener('visibilitychange', check);
+  }, []);
+  if (!ready || (section && section !== 'settings')) return null;
+  return (
+    <button type="button" className="update-pill" onClick={applyUpdate}>
+      有新版本・更新
+    </button>
+  );
+}
+
 export function App() {
   const [welcomed, setWelcomed] = useState(() => getPref('welcomed') === '1');
   const root = useRef<HTMLDivElement>(null);
@@ -55,6 +76,7 @@ export function App() {
       <div inert={!welcomed}>
         <Page />
       </div>
+      <UpdatePrompt />
       <ToastHost />
       {!welcomed && (
         <div className="mask">

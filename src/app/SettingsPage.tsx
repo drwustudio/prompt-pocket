@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { getPref } from '../core/prefs';
+import { applyUpdate, hasUpdate } from '../core/update';
 import { exportBackup, importBackup } from '../modules/backup/transfer';
 import { SUPPORT_URL } from '../modules/support/config';
 import { toast } from '../ui/toast';
@@ -66,6 +67,18 @@ export function SettingsPage({ onBack, onTags }: { onBack: () => void; onTags: (
     }
   };
 
+  const onUpdate = async () => {
+    setBusy(true);
+    try {
+      if (await hasUpdate()) return await applyUpdate();
+      toast('已經是最新版');
+    } catch {
+      toast('沒有網路，稍後再試');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <main className="page">
       <header className="top">
@@ -113,6 +126,11 @@ export function SettingsPage({ onBack, onTags }: { onBack: () => void; onTags: (
         <small>圖片為示意，實際畫面依手機版本略有不同。</small>
         <small>兩邊資料分開存放，不會自動同步。備份檔只在你手上。</small>
       </details>
+
+      <button type="button" className="item glass" onClick={onUpdate} disabled={busy}>
+        檢查更新
+        <small>目前版本：{__BUILD__}</small>
+      </button>
 
       {SUPPORT_URL && (
         <a className="item glass" href={SUPPORT_URL} target="_blank" rel="noopener noreferrer">

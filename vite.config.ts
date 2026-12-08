@@ -32,4 +32,7 @@ function offlineAndCsp(): Plugin {
   };
 }
 
-export default defineConfig({ base: './', plugins: [react(), offlineAndCsp()] });
+// 設定頁顯示的版本號：建置當下的台灣時間。
+const BUILD = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Taipei' }).slice(5, 16);
+
+export default defineConfig({ base: './', define: { __BUILD__: JSON.stringify(BUILD) }, plugins: [react(), offlineAndCsp()] });
