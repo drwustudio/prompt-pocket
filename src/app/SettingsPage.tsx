@@ -3,13 +3,29 @@ import { getPref } from '../core/prefs';
 import { exportBackup, importBackup } from '../modules/backup/transfer';
 import { SUPPORT_URL } from '../modules/support/config';
 import { toast } from '../ui/toast';
-import androidGuide from './guide/android.webp';
-import iosGuide from './guide/ios.webp';
+import android1 from './guide/android-1.webp';
+import android2 from './guide/android-2.webp';
+import ios1 from './guide/ios-1.webp';
+import ios2 from './guide/ios-2.webp';
 
-// 圖解由配圖員產生，圖上不放字，步驟文字放這裡。
+// 仿真示意圖由配圖員產生；換網域時圖裡的網址要一起換。
 const GUIDES = [
-  { name: 'iPhone・Safari', image: iosGuide, steps: ['分享', '加入主畫面', '完成'], alt: '點下方分享鈕，再點加入主畫面，圖示就出現在主畫面', hint: '看不到分享鈕？先點「⋯」' },
-  { name: 'Android・Chrome', image: androidGuide, steps: ['選單 ⋮', '加到主畫面', '完成'], alt: '點右上角三點選單，再點加到主畫面，圖示就出現在主畫面', hint: '' },
+  {
+    name: 'iPhone・Safari',
+    hint: '看不到分享鈕？先點「⋯」',
+    steps: [
+      { text: '分享', image: ios1, alt: 'Safari 底部工具列中間的分享按鈕' },
+      { text: '加入主畫面', image: ios2, alt: '分享選單裡的「加入主畫面」' },
+    ],
+  },
+  {
+    name: 'Android・Chrome',
+    hint: '找不到？選「安裝並建立捷徑」',
+    steps: [
+      { text: '選單 ⋮', image: android1, alt: 'Chrome 右上角的三點選單' },
+      { text: '加到主畫面', image: android2, alt: '選單裡的「加到主畫面」' },
+    ],
+  },
 ];
 
 export function SettingsPage({ onBack, onTags }: { onBack: () => void; onTags: () => void }) {
@@ -79,15 +95,18 @@ export function SettingsPage({ onBack, onTags }: { onBack: () => void; onTags: (
         {GUIDES.map((guide) => (
           <figure className="guide" key={guide.name}>
             <figcaption>{guide.name}</figcaption>
-            <img src={guide.image} alt={guide.alt} width="1080" height="720" loading="lazy" />
             <ol>
               {guide.steps.map((step, index) => (
-                <li key={step}>{index + 1}. {step}</li>
+                <li key={step.text}>
+                  <img src={step.image} alt={step.alt} width="640" height="960" loading="lazy" />
+                  {index + 1}. {step.text}
+                </li>
               ))}
             </ol>
-            {guide.hint && <small>{guide.hint}</small>}
+            <small>{guide.hint}</small>
           </figure>
         ))}
+        <small>圖片為示意，實際畫面依手機版本略有不同。</small>
         <small>兩邊資料分開存放，不會自動同步。備份檔只在你手上。</small>
       </details>
 

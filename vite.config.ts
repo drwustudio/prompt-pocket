@@ -19,7 +19,7 @@ function offlineAndCsp(): Plugin {
         './',
         ...Object.keys(bundle).filter((f) => f !== 'index.html').map((f) => `./${f}`),
         './manifest.webmanifest',
-        './icon-192.png',
+        './icon-v2-192.png',
       ];
       const template = readFileSync('src/app/sw.template.js', 'utf8');
       const version = createHash('sha256').update(files.join() + template).digest('hex').slice(0, 10);
