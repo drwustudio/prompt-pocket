@@ -157,6 +157,7 @@ export function SettingsPage({ onBack, onTags }: { onBack: () => void; onTags: (
           <span className="set-icon" aria-hidden="true">☕</span>
         </a>
       )}
+      <p className="legal">© drwustudio・商業使用請先告知</p>
     </main>
   );
 }

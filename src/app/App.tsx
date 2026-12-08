@@ -12,7 +12,8 @@ import { back, go, home, replace, usePath } from './nav';
 import { SettingsPage } from './SettingsPage';
 import { TagsPage } from '../modules/notes/TagsPage';
 
-const IN_APP = /\bLine\/|FBAN|FBAV|Instagram/i.test(navigator.userAgent);
+// Threads 內建瀏覽器的識別字串是 Barcelona
+const IN_APP = /\bLine\/|FBAN|FBAV|Instagram|Barcelona|Threads/i.test(navigator.userAgent);
 
 function Page() {
   const [, section, id] = usePath().split('/');
