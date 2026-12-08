@@ -1,8 +1,16 @@
+export type NoteMode = 'edit' | 'new';
+export const MODE_LABEL: Record<NoteMode, string> = { edit: '改照片', new: '生新圖' };
+
 export interface PromptNote {
   id: string;
-  schemaVersion: 1;
+  schemaVersion: 2;
   title: string;
   body: string;
+  /** 怎麼用：edit 要上傳自己的照片，new 貼上就能用。 */
+  mode?: NoteMode;
+  /** 拍什麼；沒選就是未分類。 */
+  category?: string;
+  /** 風格標籤。 */
   tags: string[];
   imageId?: string;
   sourceUrl?: string;
@@ -37,6 +45,14 @@ export interface NoteRepository {
 }
 
 export const BODY_LIMIT = 8000;
+export const UNSORTED = '未分類';
+
+/** 第一版的筆記：第一個標籤當「拍什麼」，其餘留作風格。 */
+export function upgradeNote(note: Omit<PromptNote, 'schemaVersion'> & { schemaVersion: number }): PromptNote {
+  if (note.schemaVersion === 2) return { ...note, schemaVersion: 2 };
+  const [category, ...tags] = note.tags;
+  return { ...note, schemaVersion: 2, category, tags };
+}
 
 export const noteTitle = (note: Pick<PromptNote, 'title' | 'body'>) =>
   note.title.trim() || note.body.trim().slice(0, 20);

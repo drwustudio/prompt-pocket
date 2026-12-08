@@ -29,7 +29,7 @@ type Props = { note: PromptNote; className: string; /** 換頁時與另一頁的
 /** 有圖顯示圖；沒圖就把 prompt 文字當成一格底片。 */
 export function NoteImage({ note, className, shared = true }: Props) {
   const url = useImageUrl(note.imageId);
-  const h = hue(note.tags[0] ?? note.id);
+  const h = hue(note.category ?? note.id);
   return (
     <div
       className={`shot ${className}${note.imageId ? '' : ' textonly'}`}

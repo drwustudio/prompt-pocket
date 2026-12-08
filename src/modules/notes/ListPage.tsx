@@ -2,7 +2,7 @@ import gsap from 'gsap';
 import { useEffect, useRef, useState, type UIEvent } from 'react';
 import { getPref, setPref } from '../../core/prefs';
 import { onDataChange, repository } from '../../core/repository';
-import { noteTitle, type PromptNote } from '../../core/types';
+import { MODE_LABEL, noteTitle, UNSORTED, type NoteMode, type PromptNote } from '../../core/types';
 import { variableNames } from '../../core/variables';
 import { motionOk, useMotion } from '../../ui/motion';
 import { NoteImage } from '../../ui/NoteImage';
@@ -14,6 +14,9 @@ const olderThan = (iso: string | null, days: number) => !iso || Date.now() - Dat
 let cache: PromptNote[] | null = null;
 let played = false;
 let lastText = '';
+let lastMode: NoteMode | '' = '';
+
+const FILTERS: [NoteMode | '', string][] = [['', '全部'], ['edit', MODE_LABEL.edit], ['new', MODE_LABEL.new]];
 
 /** 滑動底片時，畫格依速度微微傾斜再回正。 */
 function lean(event: UIEvent<HTMLUListElement>) {
@@ -31,6 +34,7 @@ export function ListPage({ onOpen, onNew, onSettings }: { onOpen: (id: string) =
   const [notes, setNotes] = useState(cache);
   const [failed, setFailed] = useState(false);
   const [query, setQuery] = useState(lastText);
+  const [mode, setMode] = useState(lastMode);
   const [snoozed, setSnoozed] = useState(() => !olderThan(getPref('reminderSnoozedAt'), 7));
   const [animate] = useState(() => !played);
   const root = useRef<HTMLElement>(null);
@@ -53,7 +57,8 @@ export function ListPage({ onOpen, onNew, onSettings }: { onOpen: (id: string) =
   }, [notes]);
   useEffect(() => {
     lastText = query;
-  }, [query]);
+    lastMode = mode;
+  }, [query, mode]);
 
   useMotion(
     root,
@@ -72,12 +77,16 @@ export function ListPage({ onOpen, onNew, onSettings }: { onOpen: (id: string) =
 
   const all = notes ?? [];
   const text = query.trim().toLowerCase();
-  const visible = all.filter((n) => !text || [n.title, n.body, ...n.tags].join('\n').toLowerCase().includes(text));
+  const visible = all.filter(
+    (n) => (!mode || n.mode === mode) && (!text || [n.title, n.body, n.category ?? '', ...n.tags].join('\n').toLowerCase().includes(text)),
+  );
   const rolls = new Map<string, PromptNote[]>();
   for (const note of visible) {
-    const tag = note.tags[0] ?? '未分類';
-    rolls.set(tag, [...(rolls.get(tag) ?? []), note]);
+    const name = note.category ?? UNSORTED;
+    rolls.set(name, [...(rolls.get(name) ?? []), note]);
   }
+  // 未分類排最前面，提醒整理。
+  const sorted = [...rolls].sort(([a], [b]) => Number(b === UNSORTED) - Number(a === UNSORTED));
   const lastBackup = getPref('lastBackupAt');
   const remind = !snoozed && all.filter((n) => !n.isExample).length >= 5 && olderThan(lastBackup, 30);
   const cover = all.find((n) => n.imageId) ?? all[0];
@@ -92,7 +101,14 @@ export function ListPage({ onOpen, onNew, onSettings }: { onOpen: (id: string) =
           <button type="button" className="chip glass" onClick={onSettings}>設定</button>
         </div>
         <p className="status">僅存於本機 · 上次備份：{lastBackup ? new Date(lastBackup).toLocaleDateString('zh-TW') : '尚未備份'}</p>
-        <input className="field glass search" type="search" aria-label="搜尋筆記" placeholder="搜尋標題、內容、標籤" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <input className="field glass search" type="search" aria-label="搜尋筆記" placeholder="搜尋標題、內容、風格" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <div className="seg glass" role="group" aria-label="怎麼用">
+          {FILTERS.map(([value, label]) => (
+            <button type="button" key={label} className={mode === value ? 'on' : ''} aria-pressed={mode === value} onClick={() => setMode(value)}>
+              {label}
+            </button>
+          ))}
+        </div>
       </header>
 
       {remind && (
@@ -124,12 +140,12 @@ export function ListPage({ onOpen, onNew, onSettings }: { onOpen: (id: string) =
       ) : visible.length === 0 ? (
         <div className="empty">
           <p>{all.length ? '沒有符合的筆記。' : '收藏庫還是空的，把看到的好 prompt 貼進來吧。'}</p>
-          <button type="button" className="btn glass" onClick={all.length ? () => setQuery('') : onNew}>
+          <button type="button" className="btn glass" onClick={all.length ? () => { setQuery(''); setMode(''); } : onNew}>
             {all.length ? '清除搜尋條件' : '貼上第一組'}
           </button>
         </div>
       ) : (
-        [...rolls].map(([tag, list]) => (
+        sorted.map(([tag, list]) => (
           <section className="roll" key={tag}>
             <h2>
               {tag}
@@ -143,6 +159,7 @@ export function ListPage({ onOpen, onNew, onSettings }: { onOpen: (id: string) =
                     <li className="frame" key={note.id}>
                       <button type="button" onClick={() => onOpen(note.id)}>
                         <NoteImage note={note} className="neg" />
+                        {note.mode && <span className="badge glass">{MODE_LABEL[note.mode]}</span>}
                         <span className="caption glass">
                           <strong>{noteTitle(note)}</strong>
                           <small>{blanks ? `${blanks} 個填空` : '直接複製'}</small>

@@ -1,4 +1,4 @@
-import { BODY_LIMIT, isWebUrl, type ImageAsset, type PromptNote } from '../../core/types';
+import { BODY_LIMIT, isWebUrl, upgradeNote, type ImageAsset, type PromptNote } from '../../core/types';
 
 export const BACKUP_LIMIT = 100 * 1024 * 1024;
 const MIMES = ['image/webp', 'image/jpeg', 'image/png'];
@@ -33,12 +33,14 @@ function readNote(raw: unknown): PromptNote {
   if (!isText(id, 100) || !id || !isText(title, 200) || !isText(body, BODY_LIMIT) || !body) return fail('備份裡有筆記缺少必要內容');
   if (!Array.isArray(tags) || !tags.every((t) => isText(t, 20))) return fail('備份裡有筆記的標籤格式錯誤');
   if (!isDate(createdAt) || !isDate(updatedAt)) return fail('備份裡有筆記的時間格式錯誤');
-  return {
+  return upgradeNote({
     id,
-    schemaVersion: 1,
+    schemaVersion: raw.schemaVersion === 2 ? 2 : 1,
     title,
     body,
     tags: tags as string[],
+    mode: raw.mode === 'edit' || raw.mode === 'new' ? raw.mode : undefined,
+    category: optional(raw.category, (v): v is string => isText(v, 20)),
     createdAt,
     updatedAt,
     isExample: raw.isExample === true,
@@ -46,7 +48,7 @@ function readNote(raw: unknown): PromptNote {
     sourceUrl: isText(sourceUrl, 500) && isWebUrl(sourceUrl) ? sourceUrl : undefined,
     lastUsedAt: optional(raw.lastUsedAt, isDate),
     deletedAt: optional(raw.deletedAt, isDate),
-  };
+  });
 }
 
 function readImage(raw: unknown): ImageAsset {

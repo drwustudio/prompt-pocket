@@ -1,13 +1,23 @@
 import Dexie, { type EntityTable } from 'dexie';
 import { examples } from './examples';
 import { shouldImport } from './merge';
-import type { ImageAsset, NoteRepository, PromptNote } from './types';
+import { upgradeNote, type ImageAsset, type NoteRepository, type PromptNote } from './types';
 
 const db = new Dexie('prompt-pocket') as Dexie & {
   notes: EntityTable<PromptNote, 'id'>;
   images: EntityTable<ImageAsset, 'id'>;
 };
 db.version(1).stores({ notes: 'id', images: 'id' });
+db.version(2)
+  .stores({ notes: 'id', images: 'id' })
+  .upgrade((tx) =>
+    tx
+      .table('notes')
+      .toCollection()
+      .modify((note) => {
+        Object.assign(note, upgradeNote(note));
+      }),
+  );
 // 只在第一次建立資料庫時放範例，使用者刪掉就不會再出現。
 db.on('populate', (tx) => {
   tx.table('notes').bulkAdd(examples);
