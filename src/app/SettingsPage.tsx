@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { getPref } from '../core/prefs';
-import { applyUpdate, hasUpdate } from '../core/update';
+import { getPref, setPref } from '../core/prefs';
+import { applyUpdate, findUpdate } from '../core/update';
 import { exportBackup, importBackup } from '../modules/backup/transfer';
 import { SUPPORT_URL } from '../modules/support/config';
+import { Icon } from '../ui/Icon';
 import { toast } from '../ui/toast';
 import android1 from './guide/android-1.webp';
 import android2 from './guide/android-2.webp';
@@ -37,6 +38,7 @@ export function SettingsPage({ onBack, onTags }: { onBack: () => void; onTags: (
   const [busy, setBusy] = useState(false);
   const [importError, setImportError] = useState('');
   const [lastBackup, setLastBackup] = useState(() => getPref('lastBackupAt'));
+  const [auto, setAuto] = useState(() => getPref('autoUpdate') !== '0');
 
   const onExport = async () => {
     setBusy(true);
@@ -70,7 +72,7 @@ export function SettingsPage({ onBack, onTags }: { onBack: () => void; onTags: (
   const onUpdate = async () => {
     setBusy(true);
     try {
-      if (await hasUpdate()) return await applyUpdate();
+      if (await findUpdate()) return await applyUpdate();
       toast('已經是最新版');
     } catch {
       toast('沒有網路，稍後再試');
@@ -79,31 +81,42 @@ export function SettingsPage({ onBack, onTags }: { onBack: () => void; onTags: (
     }
   };
 
+  const toggleAuto = (on: boolean) => {
+    setAuto(on);
+    setPref('autoUpdate', on ? '1' : '0');
+  };
+
   return (
     <main className="page">
       <header className="top">
         <h1>設定</h1>
         <button type="button" className="chip glass" onClick={onBack}>返回</button>
       </header>
-      <p className="note-box glass">資料只存在這支手機的這個瀏覽器，不會上傳。換手機或清除瀏覽資料前，請先匯出備份。</p>
+      <p className="notice">資料只存在這支手機的這個瀏覽器，不會上傳。換手機或清除瀏覽資料前，請先匯出備份。</p>
 
-      <button type="button" className="item glass" onClick={onTags}>
-        管理標籤
-        <small>新增、改名、刪除</small>
+      <h2 className="set-title">資料</h2>
+      <button type="button" className="set-row glass" onClick={onTags}>
+        <span className="set-name">管理標籤</span>
+        <span className="set-icon"><Icon name="tag" /></span>
       </button>
-      <button type="button" className="item glass" onClick={onExport} disabled={busy}>
-        匯出備份
-        <small>上次備份：{lastBackup ? new Date(lastBackup).toLocaleDateString('zh-TW') : '尚未備份'}</small>
+      <button type="button" className="set-row glass" onClick={onExport} disabled={busy}>
+        <span className="set-name">匯出備份</span>
+        <span className="set-meta">{lastBackup ? new Date(lastBackup).toLocaleDateString('zh-TW') : '尚未備份'}</span>
+        <span className="set-icon"><Icon name="export" /></span>
       </button>
-      <label className="item glass">
-        匯入備份
-        <small>從備份檔還原，較新的版本會保留</small>
+      <label className="set-row glass">
+        <span className="set-name">匯入備份</span>
+        <span className="set-icon"><Icon name="import" /></span>
         <input type="file" accept=".json,application/json" className="visually-hidden" disabled={busy} onChange={(e) => onImport(e.target)} />
       </label>
       {importError && <p className="error" role="alert">{importError}</p>}
 
-      <details className="item glass">
-        <summary>加到主畫面・搬資料</summary>
+      <h2 className="set-title">說明</h2>
+      <details className="guide-box glass">
+        <summary className="set-row">
+          <span className="set-name">加到主畫面・搬資料</span>
+          <span className="set-icon"><Icon name="help" /></span>
+        </summary>
         <ol className="steps">
           <li>在瀏覽器版按「匯出備份」，存到手機</li>
           <li>照下圖加到主畫面</li>
@@ -127,15 +140,21 @@ export function SettingsPage({ onBack, onTags }: { onBack: () => void; onTags: (
         <small>兩邊資料分開存放，不會自動同步。備份檔只在你手上。</small>
       </details>
 
-      <button type="button" className="item glass" onClick={onUpdate} disabled={busy}>
-        檢查更新
-        <small>目前版本：{__BUILD__}</small>
+      <h2 className="set-title">版本</h2>
+      <button type="button" className="set-row glass" onClick={onUpdate} disabled={busy}>
+        <span className="set-name">檢查更新</span>
+        <span className="set-meta">{__BUILD__}</span>
+        <span className="set-icon"><Icon name="refresh" /></span>
       </button>
+      <label className="set-row glass">
+        <span className="set-name">自動更新</span>
+        <input type="checkbox" role="switch" className="switch" checked={auto} onChange={(e) => toggleAuto(e.target.checked)} />
+      </label>
 
       {SUPPORT_URL && (
-        <a className="item glass" href={SUPPORT_URL} target="_blank" rel="noopener noreferrer">
-          ☕ 請我喝杯咖啡
-          <small>覺得好用的話，支持一下開發者</small>
+        <a className="set-row glass" href={SUPPORT_URL} target="_blank" rel="noopener noreferrer">
+          <span className="set-name">請我喝杯咖啡</span>
+          <span className="set-icon" aria-hidden="true">☕</span>
         </a>
       )}
     </main>

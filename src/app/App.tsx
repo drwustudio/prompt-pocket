@@ -1,7 +1,7 @@
 import gsap from 'gsap';
 import { useEffect, useRef, useState } from 'react';
 import { getPref, setPref } from '../core/prefs';
-import { applyUpdate, hasUpdate } from '../core/update';
+import { applyUpdate, findUpdate } from '../core/update';
 import { isStandalone } from '../modules/backup/transfer';
 import { EditPage } from '../modules/notes/EditPage';
 import { cachedNote, ListPage } from '../modules/notes/ListPage';
@@ -38,17 +38,36 @@ function Page() {
   return <ListPage onOpen={(noteId) => go(`/p/${noteId}`)} onNew={() => go('/new')} onSettings={() => go('/settings')} />;
 }
 
-/** 打開或切回 App 時檢查一次；只在首頁和設定頁提示，避免打斷正在輸入的內容。 */
+/**
+ * 打開或切回 App 時檢查一次。只在首頁和設定頁提示，避免打斷正在輸入的內容。
+ * 開啟自動更新時，只有停在首頁、且是剛打開或離開超過一分鐘才直接重新載入。
+ */
 function UpdatePrompt() {
   const [ready, setReady] = useState(false);
   const section = usePath().split('/')[1];
   useEffect(() => {
-    const check = () => {
-      if (document.visibilityState === 'visible') hasUpdate().then(setReady, () => {});
+    let hiddenAt = 0;
+    const run = (fresh: boolean) =>
+      findUpdate().then((latest) => {
+        setReady(Boolean(latest));
+        const atHome = !location.hash.replace(/^#\/?/, '');
+        if (!latest || !fresh || !atHome || getPref('autoUpdate') === '0') return;
+        try {
+          // 同一版只自動試一次，避免快取還沒換好時一直重新載入。
+          if (sessionStorage.getItem('pp.updated') === latest) return;
+          sessionStorage.setItem('pp.updated', latest);
+        } catch {
+          return;
+        }
+        applyUpdate();
+      }, () => {});
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') hiddenAt = Date.now();
+      else run(hiddenAt > 0 && Date.now() - hiddenAt > 60_000);
     };
-    check();
-    document.addEventListener('visibilitychange', check);
-    return () => document.removeEventListener('visibilitychange', check);
+    run(true);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
   }, []);
   if (!ready || (section && section !== 'settings')) return null;
   return (
@@ -83,10 +102,7 @@ export function App() {
           <div className="sheet glass" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
             <div className="lock" aria-hidden="true">🔒</div>
             <h2 id="welcome-title">資料只存在你的手機</h2>
-            <p>
-              圖片和 prompt 存在這支手機的這個瀏覽器，<mark>不會上傳</mark>。
-            </p>
-            <p>清除瀏覽資料會一起刪除，請定期備份。</p>
+            <p className="notice">圖片和 prompt 只存在這支手機的這個瀏覽器，不會上傳。換手機或清除瀏覽資料前，請先匯出備份。</p>
             {!isStandalone() && <p>想用主畫面版，請先加到主畫面再開始存。</p>}
             <button
               type="button"
