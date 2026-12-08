@@ -1,5 +1,5 @@
-const CACHE = 'prompt-pocket-42b2082225';
-const FILES = ["./","./assets/index-BOXjStlj.js","./assets/android-lQ983h9r.webp","./assets/index-Bik29MSd.css","./assets/ios-Vvg7pZGO.webp","./manifest.webmanifest","./icon-192.png"];
+const CACHE = 'prompt-pocket-fcae409639';
+const FILES = ["./","./assets/index-CC9TsQAo.js","./assets/android-1-uG9kqm86.webp","./assets/android-2-CR-OAsSl.webp","./assets/index-CvcLOTwx.css","./assets/ios-1-BcHZ5qjf.webp","./assets/ios-2-C66DkfvX.webp","./manifest.webmanifest","./icon-v2-192.png"];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES)).then(() => self.skipWaiting()));
