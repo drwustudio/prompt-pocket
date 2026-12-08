@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import gsap from 'gsap';
+import { useEffect, useRef, useState, type UIEvent } from 'react';
 import { getPref, setPref } from '../../core/prefs';
 import { onDataChange, repository } from '../../core/repository';
 import { noteTitle, type PromptNote } from '../../core/types';
 import { variableNames } from '../../core/variables';
+import { motionOk, useMotion } from '../../ui/motion';
 import { NoteImage } from '../../ui/NoteImage';
 
 const DAY = 86_400_000;
@@ -11,14 +13,27 @@ const olderThan = (iso: string | null, days: number) => !iso || Date.now() - Dat
 // 進場動畫一次瀏覽只播一遍；返回清單時沿用上次資料與搜尋條件。
 let cache: PromptNote[] | null = null;
 let played = false;
-let lastFilter = { text: '', tag: '' };
+let lastText = '';
+
+/** 滑動底片時，畫格依速度微微傾斜再回正。 */
+function lean(event: UIEvent<HTMLUListElement>) {
+  const strip = event.currentTarget;
+  const delta = strip.scrollLeft - Number(strip.dataset.x ?? 0);
+  strip.dataset.x = String(strip.scrollLeft);
+  if (!delta || !motionOk()) return;
+  const frames = strip.children;
+  gsap.set(frames, { skewX: gsap.utils.clamp(-5, 5, delta * -0.18) });
+  // 只能覆蓋 skewX：用 overwrite: true 會連進場動畫一起取消，畫格就一直看不見。
+  gsap.to(frames, { skewX: 0, duration: 0.6, ease: 'power3.out', overwrite: 'auto' });
+}
 
 export function ListPage({ onOpen, onNew, onSettings }: { onOpen: (id: string) => void; onNew: () => void; onSettings: () => void }) {
   const [notes, setNotes] = useState(cache);
   const [failed, setFailed] = useState(false);
-  const [filter, setFilter] = useState(lastFilter);
+  const [query, setQuery] = useState(lastText);
   const [snoozed, setSnoozed] = useState(() => !olderThan(getPref('reminderSnoozedAt'), 7));
   const [animate] = useState(() => !played);
+  const root = useRef<HTMLElement>(null);
 
   const load = () =>
     repository.list().then(
@@ -37,39 +52,57 @@ export function ListPage({ onOpen, onNew, onSettings }: { onOpen: (id: string) =
     if (notes) played = true;
   }, [notes]);
   useEffect(() => {
-    lastFilter = filter;
-  }, [filter]);
+    lastText = query;
+  }, [query]);
+
+  useMotion(
+    root,
+    () => {
+      if (!animate || !notes) return;
+      const clearProps = 'transform,opacity,visibility';
+      gsap
+        .timeline({ defaults: { ease: 'expo.out', clearProps } })
+        .from('.head > *', { y: 24, autoAlpha: 0, duration: 0.7, stagger: 0.07 })
+        .from('.roll', { y: 30, autoAlpha: 0, duration: 0.8, stagger: 0.12 }, '-=0.5')
+        .from('.frame', { x: 90, autoAlpha: 0, duration: 0.9, stagger: 0.06 }, '<')
+        .from('.shutter', { scale: 0.4, autoAlpha: 0, duration: 0.6, ease: 'back.out(1.8)' }, '-=0.7');
+    },
+    [Boolean(notes)],
+  );
 
   const all = notes ?? [];
-  const tags = [...new Set(all.flatMap((n) => n.tags))];
-  const activeTag = tags.includes(filter.tag) ? filter.tag : '';
-  const text = filter.text.trim().toLowerCase();
-  const visible = all.filter(
-    (n) => (!activeTag || n.tags.includes(activeTag)) && (!text || [n.title, n.body, ...n.tags].join('\n').toLowerCase().includes(text)),
-  );
+  const text = query.trim().toLowerCase();
+  const visible = all.filter((n) => !text || [n.title, n.body, ...n.tags].join('\n').toLowerCase().includes(text));
+  const rolls = new Map<string, PromptNote[]>();
+  for (const note of visible) {
+    const tag = note.tags[0] ?? '未分類';
+    rolls.set(tag, [...(rolls.get(tag) ?? []), note]);
+  }
   const lastBackup = getPref('lastBackupAt');
   const remind = !snoozed && all.filter((n) => !n.isExample).length >= 5 && olderThan(lastBackup, 30);
+  const cover = all.find((n) => n.imageId) ?? all[0];
 
   return (
-    <main className="page list-page">
-      <header className="top">
-        <h1>我的筆記</h1>
-        <button type="button" className="chip" onClick={onSettings}>
-          設定
-        </button>
+    <main className="list-page" ref={root}>
+      {cover && <NoteImage note={cover} className="ambient" shared={false} />}
+
+      <header className="head">
+        <div className="top">
+          <h1>暗房</h1>
+          <button type="button" className="chip glass" onClick={onSettings}>設定</button>
+        </div>
+        <p className="status">僅存於本機 · 上次備份：{lastBackup ? new Date(lastBackup).toLocaleDateString('zh-TW') : '尚未備份'}</p>
+        <input className="field glass search" type="search" aria-label="搜尋筆記" placeholder="搜尋標題、內容、標籤" value={query} onChange={(e) => setQuery(e.target.value)} />
       </header>
-      <p className="status">🔒 僅存於本機・上次備份：{lastBackup ? new Date(lastBackup).toLocaleDateString('zh-TW') : '尚未備份'}</p>
 
       {remind && (
-        <div className="note-box">
+        <div className="note-box glass inset">
           <p>很久沒備份了，匯出一份比較安心。</p>
           <div className="row-buttons">
-            <button type="button" className="chip on" onClick={onSettings}>
-              去備份
-            </button>
+            <button type="button" className="chip on" onClick={onSettings}>去備份</button>
             <button
               type="button"
-              className="chip"
+              className="chip glass"
               onClick={() => {
                 setPref('reminderSnoozedAt', new Date().toISOString());
                 setSnoozed(true);
@@ -81,71 +114,55 @@ export function ListPage({ onOpen, onNew, onSettings }: { onOpen: (id: string) =
         </div>
       )}
 
-      <input
-        className="field"
-        type="search"
-        aria-label="搜尋筆記"
-        placeholder="搜尋標題、內容、標籤"
-        value={filter.text}
-        onChange={(e) => setFilter({ ...filter, text: e.target.value })}
-      />
-      {tags.length > 0 && (
-        <div className="chips scroll">
-          {['', ...tags].map((tag) => (
-            <button
-              type="button"
-              key={tag}
-              className={`chip ${activeTag === tag ? 'on' : ''}`}
-              aria-pressed={activeTag === tag}
-              onClick={() => setFilter({ ...filter, tag })}
-            >
-              {tag || '全部'}
-            </button>
-          ))}
-        </div>
-      )}
-
       {failed ? (
         <div className="empty">
           <p>讀不到筆記。如果是無痕模式，請改用一般模式開啟。</p>
-          <button type="button" className="btn ghost" onClick={load}>
-            再試一次
-          </button>
+          <button type="button" className="btn glass" onClick={load}>再試一次</button>
         </div>
       ) : !notes ? (
         <p className="empty">讀取中…</p>
       ) : visible.length === 0 ? (
         <div className="empty">
-          <p>{all.length ? '沒有符合的筆記。' : '還沒有筆記，把看到的好 prompt 貼進來吧。'}</p>
-          <button type="button" className="btn ghost" onClick={all.length ? () => setFilter({ text: '', tag: '' }) : onNew}>
+          <p>{all.length ? '沒有符合的筆記。' : '底片還是空的，把看到的好 prompt 貼進來吧。'}</p>
+          <button type="button" className="btn glass" onClick={all.length ? () => setQuery('') : onNew}>
             {all.length ? '清除搜尋條件' : '貼上第一組'}
           </button>
         </div>
       ) : (
-        <ul className={animate ? 'cards enter' : 'cards'}>
-          {visible.map((note, i) => {
-            const blanks = variableNames(note.body).length;
-            return (
-              <li key={note.id} style={{ animationDelay: `${Math.min(i, 8) * 55}ms` }}>
-                <button type="button" className="card" onClick={() => onOpen(note.id)}>
-                  <NoteImage note={note} className="thumb" />
-                  <span className="card-text">
-                    <strong>{noteTitle(note)}</strong>
-                    <small>
-                      {note.tags.join('、') || '未分類'}・{blanks ? `${blanks} 個填空` : '直接複製'}
-                    </small>
-                  </span>
-                  <span className="use">使用</span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        [...rolls].map(([tag, list]) => (
+          <section className="roll" key={tag}>
+            <h2>
+              {tag}
+              <span>{String(list.length).padStart(2, '0')} 張</span>
+            </h2>
+            <div className="film">
+              <ul className="strip" onScroll={lean}>
+                {list.map((note) => {
+                  const blanks = variableNames(note.body).length;
+                  return (
+                    <li className="frame" key={note.id}>
+                      <button type="button" onClick={() => onOpen(note.id)}>
+                        <NoteImage note={note} className="neg" />
+                        <span className="caption glass">
+                          <strong>{noteTitle(note)}</strong>
+                          <small>{blanks ? `${blanks} 個填空` : '直接複製'}</small>
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </section>
+        ))
       )}
 
-      <button type="button" className="fab" onClick={onNew}>
-        ＋ 新增
-      </button>
+      <div className="dock">
+        <button type="button" className="shutter" onClick={onNew} aria-label="新增筆記">
+          <span />
+        </button>
+        <small>新增</small>
+      </div>
     </main>
   );
 }

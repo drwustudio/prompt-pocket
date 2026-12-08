@@ -129,10 +129,10 @@ export function EditPage({ id, onDone, onDeleted }: Props) {
     <main className="page">
       <header className="top">
         <h1>{id ? '編輯' : '新增 prompt'}</h1>
-        <button type="button" className="chip" onClick={onDone}>取消</button>
+        <button type="button" className="chip glass" onClick={onDone}>取消</button>
       </header>
       <form onSubmit={submit} noValidate>
-        <button type="button" className="btn ghost" onClick={paste}>📋 從剪貼簿貼上</button>
+        <button type="button" className="btn glass" onClick={paste}>📋 從剪貼簿貼上</button>
 
         <label className="label" htmlFor="body">prompt（必填）</label>
         <textarea
@@ -154,14 +154,14 @@ export function EditPage({ id, onDone, onDeleted }: Props) {
           <input type="file" accept="image/*" className="visually-hidden" onChange={(e) => pickImage(e.target.files?.[0])} />
         </label>
         {preview && (
-          <button type="button" className="chip" onClick={() => { setImage(undefined); setImageRemoved(true); }}>移除圖片</button>
+          <button type="button" className="chip glass" onClick={() => { setImage(undefined); setImageRemoved(true); }}>移除圖片</button>
         )}
         {message('image')}
 
         <span className="label">標籤</span>
         <div className="chips wrap">
           {knownTags.map((tag) => (
-            <button type="button" key={tag} className={`chip ${form.tags.includes(tag) ? 'on' : ''}`} aria-pressed={form.tags.includes(tag)} onClick={() => toggle(tag)}>
+            <button type="button" key={tag} className={`chip ${form.tags.includes(tag) ? 'on' : 'glass'}`} aria-pressed={form.tags.includes(tag)} onClick={() => toggle(tag)}>
               {tag}
             </button>
           ))}
@@ -181,7 +181,7 @@ export function EditPage({ id, onDone, onDeleted }: Props) {
               }
             }}
           />
-          <button type="button" className="chip" onClick={addTag}>加入</button>
+          <button type="button" className="chip glass" onClick={addTag}>加入</button>
         </div>
 
         <label className="label" htmlFor="sourceUrl">來源連結</label>

@@ -67,22 +67,22 @@ export function SettingsPage({ onBack }: { onBack: () => void }) {
     <main className="page">
       <header className="top">
         <h1>設定</h1>
-        <button type="button" className="chip" onClick={onBack}>返回</button>
+        <button type="button" className="chip glass" onClick={onBack}>返回</button>
       </header>
-      <p className="note-box">資料只存在這支手機的這個瀏覽器，不會上傳。換手機或清除瀏覽資料前，請先匯出備份。</p>
+      <p className="note-box glass">資料只存在這支手機的這個瀏覽器，不會上傳。換手機或清除瀏覽資料前，請先匯出備份。</p>
 
-      <button type="button" className="item" onClick={exportBackup} disabled={busy}>
+      <button type="button" className="item glass" onClick={exportBackup} disabled={busy}>
         匯出備份
         <small>上次備份：{lastBackup ? new Date(lastBackup).toLocaleDateString('zh-TW') : '尚未備份'}</small>
       </button>
-      <label className="item">
+      <label className="item glass">
         匯入備份
         <small>從備份檔還原，較新的版本會保留</small>
         <input type="file" accept=".json,application/json" className="visually-hidden" disabled={busy} onChange={(e) => importBackup(e.target)} />
       </label>
       {importError && <p className="error" role="alert">{importError}</p>}
 
-      <details className="item">
+      <details className="item glass">
         <summary>加到主畫面</summary>
         <small>iPhone：用 Safari 開啟 → 分享按鈕 →「加入主畫面」。</small>
         <small>Android：用 Chrome 開啟 → 右上角選單 →「加到主畫面」。</small>
@@ -90,7 +90,7 @@ export function SettingsPage({ onBack }: { onBack: () => void }) {
       </details>
 
       {SUPPORT_URL && (
-        <a className="item" href={SUPPORT_URL} target="_blank" rel="noopener noreferrer">
+        <a className="item glass" href={SUPPORT_URL} target="_blank" rel="noopener noreferrer">
           ☕ 請我喝杯咖啡
           <small>覺得好用的話，支持一下開發者</small>
         </a>

@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import gsap from 'gsap';
+import { useRef, useState } from 'react';
 import { getPref, setPref } from '../core/prefs';
 import { EditPage } from '../modules/notes/EditPage';
 import { cachedNote, ListPage } from '../modules/notes/ListPage';
 import { UsePage } from '../modules/notes/UsePage';
+import { useMotion } from '../ui/motion';
 import { ToastHost, toast } from '../ui/toast';
 import { back, go, home, replace, usePath } from './nav';
 import { SettingsPage } from './SettingsPage';
@@ -34,8 +36,18 @@ function Page() {
 
 export function App() {
   const [welcomed, setWelcomed] = useState(() => getPref('welcomed') === '1');
+  const root = useRef<HTMLDivElement>(null);
+  useMotion(
+    root,
+    () => {
+      if (welcomed) return;
+      gsap.from('.sheet', { yPercent: 110, duration: 0.9, delay: 0.2, ease: 'expo.out', clearProps: 'transform' });
+      gsap.from('.sheet > *', { y: 20, autoAlpha: 0, duration: 0.6, stagger: 0.08, delay: 0.45, clearProps: 'transform,opacity,visibility' });
+    },
+    [],
+  );
   return (
-    <div className="shell">
+    <div className="shell" ref={root}>
       {IN_APP && <p className="in-app">目前在 App 內建瀏覽器，資料不會和 Safari／Chrome 互通。請改用 Safari 或 Chrome 開啟。</p>}
       <div inert={!welcomed}>
         <Page />
@@ -43,7 +55,7 @@ export function App() {
       <ToastHost />
       {!welcomed && (
         <div className="mask">
-          <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+          <div className="sheet glass" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
             <div className="lock" aria-hidden="true">🔒</div>
             <h2 id="welcome-title">資料只存在你的手機</h2>
             <p>

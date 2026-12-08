@@ -24,19 +24,22 @@ function useImageUrl(imageId?: string) {
 
 const hue = (text: string) => [...text].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
 
-/** 有圖顯示圖；沒圖用依標籤決定顏色的漸層。 */
-export function NoteImage({ note, className }: { note: PromptNote; className: string }) {
+type Props = { note: PromptNote; className: string; /** 換頁時與另一頁的同一張圖銜接。 */ shared?: boolean };
+
+/** 有圖顯示圖；沒圖就把 prompt 文字當成一格底片。 */
+export function NoteImage({ note, className, shared = true }: Props) {
   const url = useImageUrl(note.imageId);
   const h = hue(note.tags[0] ?? note.id);
   return (
     <div
-      className={className}
+      className={`shot ${className}${note.imageId ? '' : ' textonly'}`}
+      aria-hidden="true"
       style={{
-        viewTransitionName: `img-${note.id.replace(/[^a-zA-Z0-9_-]/g, '')}`,
-        background: `linear-gradient(160deg, hsl(${h} 45% 52%), hsl(${(h + 50) % 360} 45% 20%))`,
+        viewTransitionName: shared ? `img-${note.id.replace(/[^a-zA-Z0-9_-]/g, '')}` : undefined,
+        background: `radial-gradient(120% 90% at 20% 0%, hsl(${h} 55% 40%), hsl(${(h + 40) % 360} 45% 14%) 60%, #0b0a0c)`,
       }}
     >
-      {url ? <img src={url} alt="" loading="lazy" /> : <span aria-hidden="true">{(note.tags[0] ?? '✦').slice(0, 1)}</span>}
+      {url ? <img className="develop" src={url} alt="" loading="lazy" /> : !note.imageId && <span className="develop film-text">{note.body}</span>}
     </div>
   );
 }

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><title>三個視覺方向</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1320px;padding:30px 32px;background:#8d8a85;font-family:"Microsoft JhengHei",sans-serif}
+.grid{display:grid;grid-template-columns:repeat(3,390px);gap:26px 43px}
+.label{font-size:20px;font-weight:700;color:#111;margin-bottom:10px}
+.label small{display:block;font-weight:400;font-size:14px}
+.p{width:390px;height:780px;border-radius:36px;border:7px solid #0b0b0b;overflow:hidden;position:relative}
+.abs{position:absolute}
+.serif{font-family:"Noto Serif TC","PMingLiU",serif}
+.mono{font-family:Consolas,"Microsoft JhengHei",monospace}
+
+/* A 雜誌索引 */
+.a{background:#efeae0;color:#171512}
+.a .in{padding:26px 22px}
+.a .mast{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #171512;padding-bottom:10px}
+.a h1{font-size:54px;line-height:1;font-weight:900}
+.a .meta{font-size:12px;text-align:right;line-height:1.5}
+.a .tabs{display:flex;gap:20px;padding:12px 0;border-bottom:1px solid #171512;font-size:15px}
+.a .tabs b{border-bottom:3px solid #d6381f}
+.a .e{display:grid;grid-template-columns:46px 1fr 78px;gap:12px;align-items:start;padding:18px 0;border-bottom:1px solid #171512}
+.a .no{font-family:Georgia,serif;font-style:italic;font-size:30px;color:#d6381f;line-height:1}
+.a h3{font-size:22px;font-weight:900;margin-bottom:6px}
+.a .e p{font-size:13px;color:#4c473f;line-height:1.6}
+.a .ph{height:98px;background:repeating-linear-gradient(45deg,#d8d1c3 0 6px,#cfc7b7 6px 12px)}
+.a .add{left:22px;right:22px;bottom:22px;height:56px;background:#171512;color:#efeae0;display:flex;justify-content:space-between;align-items:center;padding:0 20px;font-size:17px}
+.a .big{font-size:42px;font-weight:900;line-height:1.2;margin:18px 0 14px;border-bottom:3px solid #171512;padding-bottom:12px}
+.a .text{font-size:22px;line-height:2}
+.a u{text-decoration:none;border-bottom:3px solid #d6381f;color:#d6381f;font-weight:700;padding:0 14px}
+.a .f{margin-top:20px;border-bottom:1px solid #171512;padding:6px 0 10px;display:flex;justify-content:space-between;font-size:17px}
+.a .f span{font-size:13px;color:#6a645a}
+.a .go{margin-top:30px;height:62px;background:#d6381f;color:#fff;display:grid;place-items:center;font-size:20px;font-weight:700}
+.a .link{margin-top:16px;text-align:center;text-decoration:underline;font-size:15px}
+
+/* B 暗房底片 */
+.b{background:#12100e;color:#e9e0d0}
+.b .in{padding:26px 0}
+.b .head{padding:0 22px 14px;display:flex;justify-content:space-between;align-items:baseline}
+.b h1{font-size:28px;letter-spacing:8px;font-weight:400}
+.b .red{color:#ff5a36}
+.b .strip{background:#000;margin-bottom:14px;padding:6px 0;border-block:1px solid #2c2822}
+.b .holes{height:12px;background:repeating-linear-gradient(90deg,transparent 0 10px,#3a352e 10px 20px,transparent 20px 26px)}
+.b .frames{display:flex;gap:8px;padding:8px 0 8px 22px;width:600px}
+.b .fr{width:150px;flex:none}
+.b .neg{height:176px;border-radius:3px;position:relative;overflow:hidden}
+.b .neg:before{content:"";position:absolute;left:50%;top:26%;width:62px;height:62px;margin-left:-31px;border-radius:50%;background:#ffffff22}
+.b .neg:after{content:"";position:absolute;left:18%;right:18%;bottom:0;height:42%;border-radius:80px 80px 0 0;background:#00000055}
+.b .fr p{font-size:14px;margin-top:7px}
+.b .edge{font-size:11px;color:#ff9a3c;padding:0 22px;letter-spacing:2px}
+.b .add{right:22px;bottom:26px;width:74px;height:74px;border-radius:50%;border:3px solid #e9e0d0;background:#ff5a36;box-shadow:0 0 0 5px #12100e,0 0 28px #ff5a3688}
+.b .print{height:330px;margin:0 22px;border:12px solid #f2ecdf;border-bottom-width:46px;position:relative;background:linear-gradient(165deg,#b5714f,#3a1f2b 70%)}
+.b .print span{position:absolute;bottom:-34px;left:2px;color:#222;font-size:14px}
+.b .body{padding:20px 22px;font-size:17px;line-height:1.9}
+.b em{font-style:normal;color:#12100e;background:#ff9a3c;padding:1px 8px}
+.b .line{margin-top:14px;border-bottom:1px dashed #6b6254;padding-bottom:8px;color:#a89d8b;font-size:15px}
+.b .go{margin-top:22px;height:56px;border:1px solid #ff5a36;color:#ff5a36;display:grid;place-items:center;letter-spacing:6px;font-size:17px}
+
+/* C 索引卡盒 */
+.c{background:#2f5d50;color:#1d1b16}
+.c .in{padding:26px 18px}
+.c h1{color:#f6efdc;font-size:30px;margin-bottom:4px}
+.c .sub{color:#b9d3c8;font-size:13px;margin-bottom:26px}
+.c .card{position:relative;background:#f8f1df;border-radius:6px 6px 10px 10px;padding:16px 18px 0;height:116px;margin-top:20px;box-shadow:0 -6px 14px #0004}
+.c .tab{position:absolute;top:-22px;height:24px;border-radius:8px 8px 0 0;padding:2px 14px;font-size:13px;font-weight:700}
+.c .card h3{font-size:19px;border-bottom:2px solid #d9534f;padding-bottom:6px}
+.c .card p{font-size:13px;line-height:27px;background:repeating-linear-gradient(transparent 0 26px,#b9cbd6 26px 27px);height:54px;overflow:hidden}
+.c .add{right:18px;bottom:22px;height:54px;padding:0 24px;background:#e8b23a;border-radius:6px;display:grid;place-items:center;font-weight:700;box-shadow:0 5px 0 #8a6414}
+.c .sheet{background:#f8f1df;border-radius:10px;margin-top:14px;padding:20px 20px 24px;box-shadow:0 14px 26px #0005;transform:rotate(-1deg)}
+.c .sheet h2{font-size:24px;border-bottom:2px solid #d9534f;padding-bottom:8px}
+.c .sheet .t{font-size:17px;line-height:34px;background:repeating-linear-gradient(transparent 0 33px,#b9cbd6 33px 34px);padding-bottom:2px}
+.c mark{background:#ffe27a;padding:0 6px}
+.c .blank{display:flex;gap:10px;align-items:center;color:#f6efdc;margin-top:20px;font-size:15px}
+.c .blank i{flex:1;height:46px;background:#f8f1df;border-radius:4px;font-style:normal;color:#6d675a;padding:11px 12px}
+.c .go{margin-top:28px;height:58px;background:#e8b23a;border-radius:6px;display:grid;place-items:center;font-weight:700;font-size:18px;box-shadow:0 5px 0 #8a6414}
+</style></head><body><div class="grid">
+
+<section><div class="label">A　雜誌索引<small>米白紙張、大標題、朱紅重點</small></div>
+<div class="p a"><div class="in"><div class="mast"><h1 class="serif">口袋</h1><div class="meta">PROMPT INDEX<br>僅存於本機<br>尚未備份</div></div>
+<div class="tabs"><b>全部</b><span>人像</span><span>商品</span><span>頭貼</span><span style="margin-left:auto">搜尋　設定</span></div>
+<div class="e"><div class="no">01</div><div><h3 class="serif">底片感人像</h3><p>一張主角的半身照，35mm 底片質感，柔和逆光……<br>人像／兩處填空</p></div><div class="ph"></div></div>
+<div class="e"><div class="no">02</div><div><h3 class="serif">商品棚拍</h3><p>商業攝影，放在檯面上，側面柔光，乾淨背景……<br>商品／兩處填空</p></div><div class="ph"></div></div>
+<div class="e"><div class="no">03</div><div><h3 class="serif">手繪插畫頭貼</h3><p>把照片裡的人畫成手繪插畫，保留五官特徵……<br>頭貼／一處填空</p></div><div class="ph"></div></div>
+</div><div class="abs add"><span>貼上一則新的</span><span>＋</span></div></div></section>
+
+<section><div class="label">B　暗房底片<small>底片條橫向滑、相紙、安全燈紅</small></div>
+<div class="p b"><div class="in"><div class="head"><h1 class="serif">暗房</h1><span class="mono" style="font-size:12px">● 僅存本機</span></div>
+<div class="edge mono">人像 ▸ 400TX</div><div class="strip"><div class="holes"></div><div class="frames">
+<div class="fr"><div class="neg" style="background:linear-gradient(165deg,#b5714f,#3a1f2b)"></div><p>底片感人像</p></div>
+<div class="fr"><div class="neg" style="background:linear-gradient(165deg,#4d7b85,#13222e)"></div><p>雨夜街頭</p></div>
+<div class="fr"><div class="neg" style="background:linear-gradient(165deg,#7c7466,#211d18)"></div><p>黑白側臉</p></div></div><div class="holes"></div></div>
+<div class="edge mono">商品 ▸ PORTRA</div><div class="strip"><div class="holes"></div><div class="frames">
+<div class="fr"><div class="neg" style="background:linear-gradient(165deg,#c49a52,#40240f)"></div><p>商品棚拍</p></div>
+<div class="fr"><div class="neg" style="background:linear-gradient(165deg,#8a8f6a,#232917)"></div><p>自然光桌面</p></div>
+<div class="fr"><div class="neg" style="background:linear-gradient(165deg,#9a5a54,#2b1312)"></div><p>紅幕特寫</p></div></div><div class="holes"></div></div>
+</div><div class="abs add"></div></div></section>
+
+<section><div class="label">C　索引卡盒<small>墨綠桌面、紙卡堆疊、手感按鈕</small></div>
+<div class="p c"><div class="in"><h1 class="serif">我的卡盒</h1><div class="sub">卡片只放在你的手機裡・尚未備份</div>
+<div class="card"><div class="tab" style="left:16px;background:#f8f1df">人像</div><h3>底片感人像</h3><p>一張{主角}的半身照，背景是{場景}，35mm 底片質感</p></div>
+<div class="card"><div class="tab" style="left:120px;background:#f8f1df">商品</div><h3>商品棚拍</h3><p>{商品}的商業攝影，放在{檯面材質}上，側面柔光</p></div>
+<div class="card"><div class="tab" style="left:224px;background:#f8f1df">頭貼</div><h3>手繪插畫頭貼</h3><p>把照片裡的人畫成手繪插畫，{色調}色調，簡單線條</p></div>
+<div class="card"><div class="tab" style="left:16px;background:#f8f1df">風景</div><h3>清晨的海</h3><p>清晨{地點}的海面，薄霧，低飽和，寬幅構圖</p></div>
+</div><div class="abs add">＋ 寫一張新卡</div></div></section>
+
+<section><div class="p a"><div class="in"><div class="meta" style="text-align:left;font-size:14px">← 返回　　No. 01／人像</div>
+<div class="big serif">底片感人像</div>
+<div class="text serif">一張<u>主角</u>的半身照，背景是<u>場景</u>，35mm 底片質感，柔和逆光，淺景深。</div>
+<div class="f">短髮的年輕人<span>主角</span></div><div class="f" style="color:#8a8377">例如：海邊的黃昏<span>場景</span></div>
+<div class="go">複製全文</div><div class="link">到 ChatGPT 貼上</div></div></div></section>
+
+<section><div class="p b"><div class="in"><div class="head"><span>← 返回</span><span class="mono" style="font-size:12px">NO. 01</span></div>
+<div class="print"><span class="serif">底片感人像</span></div>
+<div class="body">一張 <em>主角</em> 的半身照，背景是 <em>場景</em>，35mm 底片質感，柔和逆光。
+<div class="line">主角：短髮的年輕人</div><div class="line">場景：＿＿＿</div><div class="go">複製沖洗</div></div></div></div></section>
+
+<section><div class="p c"><div class="in"><div style="color:#f6efdc">← 放回卡盒</div>
+<div class="sheet"><h2 class="serif">底片感人像</h2><div class="t">一張<mark>主角</mark>的半身照，背景是<mark>場景</mark>，35mm 底片質感，柔和逆光，淺景深，自然膚色。</div></div>
+<div class="blank">主角<i style="color:#1d1b16">短髮的年輕人</i></div><div class="blank">場景<i>例如：海邊的黃昏</i></div>
+<div class="go">抄下這張卡</div></div></div></section>
+</div></body></html>
