@@ -4,6 +4,7 @@ import { getPref, setPref } from '../../core/prefs';
 import { onDataChange, repository } from '../../core/repository';
 import { orderedTags } from '../../core/tags';
 import { noteTitle, UNSORTED, type PromptNote } from '../../core/types';
+import { Icon } from '../../ui/Icon';
 import { useMotion } from '../../ui/motion';
 import { NoteImage } from '../../ui/NoteImage';
 
@@ -78,13 +79,14 @@ export function ListPage({ onOpen, onNew, onSettings }: { onOpen: (id: string) =
 
   const all = notes ?? [];
   const text = query.trim().toLowerCase();
-  const visible = all.filter((n) => (!tag || hasTag(n, tag)) && (!text || [n.title, n.body, ...n.tags].join('\n').toLowerCase().includes(text)));
-
   // 有筆記在用的標籤才列出；沒有標籤的筆記歸「未分類」。
   const used = new Set(all.flatMap((n) => n.tags));
   const chips = [...(all.some((n) => n.tags.length === 0) ? [UNSORTED] : []), ...orderedTags([...used]).filter((t) => used.has(t))];
+  // 選中的標籤被改名或刪掉時，退回「全部」。
+  const active = chips.includes(tag) ? tag : '';
+  const visible = all.filter((n) => (!active || hasTag(n, active)) && (!text || [n.title, n.body, ...n.tags].join('\n').toLowerCase().includes(text)));
   const sections = grouped
-    ? chips.filter((t) => !tag || t === tag).map((t) => [t, visible.filter((n) => hasTag(n, t))] as const).filter(([, list]) => list.length)
+    ? chips.filter((t) => !active || t === active).map((t) => [t, visible.filter((n) => hasTag(n, t))] as const).filter(([, list]) => list.length)
     : [];
 
   const lastBackup = getPref('lastBackupAt');
@@ -132,28 +134,29 @@ export function ListPage({ onOpen, onNew, onSettings }: { onOpen: (id: string) =
       <header className="head">
         <div className="top">
           <h1>收藏庫</h1>
-          <button type="button" className="chip glass" onClick={onSettings}>設定</button>
-        </div>
-        <input className="field glass search" type="search" aria-label="搜尋筆記" placeholder="搜尋" value={query} onChange={(e) => setQuery(e.target.value)} />
-        <div className="filters" role="group" aria-label="標籤">
-          {['', ...chips].map((name) => (
-            <button type="button" key={name} className={`chip ${tag === name ? 'on' : 'glass'}`} aria-pressed={tag === name} onClick={() => setTag(name)}>
-              {name || '全部'}
-            </button>
-          ))}
-        </div>
-        <div className="toolbar">
+          <button type="button" className={`icon-btn ${grouped ? 'on' : 'glass'}`} aria-label="依標籤分區" title="依標籤分區" aria-pressed={grouped} onClick={() => toggleGrouped(!grouped)}>
+            <Icon name="group" />
+          </button>
           <div className="seg glass" role="group" aria-label="顯示方式">
             {([['list', '清單'], ['grid', '圖像']] as const).map(([value, label]) => (
-              <button type="button" key={value} className={view === value ? 'on' : ''} aria-pressed={view === value} onClick={() => chooseView(value)}>
-                {label}
+              <button type="button" key={value} className={view === value ? 'on' : ''} aria-label={label} title={label} aria-pressed={view === value} onClick={() => chooseView(value)}>
+                <Icon name={value} />
               </button>
             ))}
           </div>
-          <label className="switch">
-            依標籤分區
-            <input type="checkbox" checked={grouped} onChange={(e) => toggleGrouped(e.target.checked)} />
+          <button type="button" className="icon-btn glass" aria-label="設定" title="設定" onClick={onSettings}>
+            <Icon name="settings" />
+          </button>
+        </div>
+        <div className="find">
+          <label className="picker glass">
+            <select aria-label="標籤" value={active} onChange={(e) => setTag(e.target.value)}>
+              {['', ...chips].map((name) => (
+                <option key={name} value={name}>{name || '全部'}</option>
+              ))}
+            </select>
           </label>
+          <input className="field glass search" type="search" aria-label="搜尋筆記" placeholder="搜尋" value={query} onChange={(e) => setQuery(e.target.value)} />
         </div>
       </header>
 
@@ -204,10 +207,7 @@ export function ListPage({ onOpen, onNew, onSettings }: { onOpen: (id: string) =
       ) : grouped ? (
         sections.map(([name, list]) => (
           <section className="group" key={name}>
-            <h2>
-              {name}
-              <span>{list.length}</span>
-            </h2>
+            <h2>{name}</h2>
             {items(list)}
           </section>
         ))
