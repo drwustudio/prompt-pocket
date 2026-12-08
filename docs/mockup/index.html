@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>畫面示意</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1320px;padding:32px;background:#e9e6e1;color:#f4f2ee;font-family:"Segoe UI","Microsoft JhengHei",sans-serif}
+.grid{display:grid;grid-template-columns:repeat(3,390px);gap:28px 43px}
+.label{color:#222;font-size:18px;font-weight:700;margin-bottom:10px}
+.phone{width:390px;height:800px;background:#141315;border-radius:40px;border:8px solid #000;overflow:hidden;position:relative}
+.pad{padding:22px 18px}
+h1{font-size:26px;margin-bottom:14px}
+.search{height:46px;border-radius:14px;background:#232126;color:#aaa5ad;font-size:16px;padding:12px 14px;margin-bottom:12px}
+.chips{display:flex;gap:8px;margin-bottom:14px;white-space:nowrap}
+.chip{padding:8px 14px;border-radius:99px;background:#232126;font-size:14px}
+.on{background:#ffcf5c;color:#1b1500;font-weight:700}
+.wall{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{border-radius:16px;position:relative}
+.card span{position:absolute;left:10px;bottom:10px;font-size:14px;font-weight:700;text-shadow:0 1px 6px #000}
+.card b{position:absolute;right:8px;top:8px;width:36px;height:36px;border-radius:50%;background:#000a;display:grid;place-items:center;font-size:18px}
+.a{background:linear-gradient(160deg,#c9785a,#4a2640)}.b{background:linear-gradient(160deg,#3d8f9c,#132a45)}
+.c{background:linear-gradient(160deg,#8a9a5b,#26331f)}.d{background:linear-gradient(160deg,#a06cc4,#2c1a52)}
+.e{background:linear-gradient(160deg,#d0a24c,#5a2f17)}.f{background:linear-gradient(160deg,#6f7f99,#20242f)}
+.nav{position:absolute;left:0;right:0;bottom:0;height:68px;background:#1c1a1f;display:flex;border-top:1px solid #333}
+.nav div{flex:1;text-align:center;padding-top:22px;font-size:14px;color:#aaa5ad}
+.nav .cur{color:#ffcf5c;font-weight:700}
+.fab{position:absolute;right:18px;bottom:86px;height:52px;padding:0 20px;border-radius:99px;background:#ffcf5c;color:#1b1500;font-weight:700;display:grid;place-items:center}
+.row{display:flex;gap:12px;background:#1f1d22;border-radius:16px;padding:10px;margin-bottom:10px;align-items:center}
+.thumb{width:68px;height:68px;border-radius:12px;flex:none}
+.row div.t{flex:1;min-width:0}
+.t strong{display:block;font-size:16px}.t small{display:block;color:#b4afb8;font-size:13px;margin-top:4px}
+.copy{width:56px;height:44px;border-radius:12px;background:#312e36;display:grid;place-items:center;font-size:14px}
+.hero{height:250px;position:relative}
+.back{position:absolute;left:14px;top:18px;width:44px;height:44px;border-radius:50%;background:#000a;display:grid;place-items:center;font-size:20px}
+label{display:block;font-size:14px;color:#c9c4cd;margin:12px 0 6px}
+.in{height:46px;border-radius:12px;background:#232126;border:1px solid #77717f;padding:11px 14px;font-size:16px}
+.ph{color:#aaa5ad}
+.prompt{background:#1f1d22;border-radius:12px;padding:12px;font-size:15px;line-height:1.7}
+mark{background:#4a3d12;color:#ffdf8a;border-radius:4px;padding:0 4px}
+.btn{height:52px;border-radius:14px;display:grid;place-items:center;font-weight:700;background:#ffcf5c;color:#1b1500;margin-top:14px;font-size:16px}
+.ghost{background:#2a272f;color:#f4f2ee}
+.two{display:flex;gap:10px}.two .btn{flex:1;margin-top:10px}
+.item{background:#1f1d22;border-radius:14px;padding:16px;margin-bottom:10px;display:flex;justify-content:space-between;font-size:16px}
+.item small{display:block;color:#b4afb8;font-size:13px;margin-top:4px}
+.note{background:#3a3116;color:#ffdf8a;border-radius:14px;padding:14px;font-size:14px;line-height:1.6;margin-bottom:14px}
+.status{font-size:13px;color:#d9c27a;margin:-6px 0 14px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.top h1{margin:0}
+.gear{height:44px;padding:0 14px;border-radius:12px;background:#232126;display:grid;place-items:center;font-size:14px}
+.mask{position:absolute;inset:0;background:#000b;display:flex;align-items:flex-end}
+.sheet{background:#1f1d22;width:100%;border-radius:24px 24px 0 0;padding:26px 22px 30px;font-size:16px;line-height:1.8}
+.sheet h2{font-size:21px;margin-bottom:10px}
+.none{display:grid;place-items:center;background:#312e36;color:#aaa5ad;font-size:12px}
+</style></head><body><div class="grid">
+<section><div class="label">① 第一次開啟</div><div class="phone"><div class="pad"><div class="top"><h1>我的筆記</h1><div class="gear">設定</div></div><div class="status">🔒 僅存於本機・上次備份：尚未備份</div><div class="search">搜尋標題、內容、標籤</div><div class="chips"><div class="chip on">全部</div><div class="chip">人像</div><div class="chip">商品</div><div class="chip">頭貼</div></div><div class="row"><div class="thumb a"></div><div class="t"><strong>底片感人像</strong><small>人像・2 個填空</small></div><div class="copy">使用</div></div><div class="row"><div class="thumb d"></div><div class="t"><strong>夢幻公仔盒</strong><small>頭貼・3 個填空</small></div><div class="copy">使用</div></div><div class="row"><div class="thumb e"></div><div class="t"><strong>商品棚拍</strong><small>商品・1 個填空</small></div><div class="copy">使用</div></div><div class="row"><div class="thumb none">無圖</div><div class="t"><strong>雨夜霓虹街</strong><small>風景・沒有圖片</small></div><div class="copy">使用</div></div></div><div class="fab" style="bottom:28px">＋ 新增</div><div class="mask"><div class="sheet"><h2>資料只存在你的手機</h2>圖片和 prompt 存在這支手機的這個瀏覽器，<mark>不會上傳</mark>。<br>清除瀏覽資料會一起刪除，請定期備份。<div class="btn">知道了</div></div></div></div></section>
+<section><div class="label">② 我的筆記（首頁）</div><div class="phone"><div class="pad"><div class="top"><h1>我的筆記</h1><div class="gear">設定</div></div><div class="status">🔒 僅存於本機・上次備份：尚未備份</div><div class="search">搜尋標題、內容、標籤</div><div class="chips"><div class="chip on">全部</div><div class="chip">人像</div><div class="chip">商品</div><div class="chip">頭貼</div></div><div class="row"><div class="thumb a"></div><div class="t"><strong>底片感人像</strong><small>人像・2 個填空</small></div><div class="copy">使用</div></div><div class="row"><div class="thumb d"></div><div class="t"><strong>夢幻公仔盒</strong><small>頭貼・3 個填空</small></div><div class="copy">使用</div></div><div class="row"><div class="thumb e"></div><div class="t"><strong>商品棚拍</strong><small>商品・1 個填空</small></div><div class="copy">使用</div></div><div class="row"><div class="thumb none">無圖</div><div class="t"><strong>雨夜霓虹街</strong><small>風景・沒有圖片</small></div><div class="copy">使用</div></div></div><div class="fab" style="bottom:28px">＋ 新增</div></div></section>
+<section><div class="label">③ 使用</div><div class="phone">
+<div class="hero a"><div class="back">‹</div></div><div class="pad" style="padding-top:16px">
+<h1 style="font-size:22px;margin-bottom:10px">底片感人像</h1>
+<div class="prompt">一張 <mark>{主角}</mark> 的半身照，背景是 <mark>{場景}</mark>，35mm 底片質感，柔和逆光，淺景深</div>
+<label>主角</label><div class="in">短髮的年輕人</div>
+<label>場景</label><div class="in ph">例如：海邊的黃昏</div>
+<div class="btn">複製 prompt</div>
+<div class="btn ghost">開啟 ChatGPT，貼上即可</div>
+</div></div></section>
+<section><div class="label">④ 新增</div><div class="phone"><div class="pad">
+<h1>新增 prompt</h1>
+<div class="btn ghost" style="margin-top:0">📋 從剪貼簿貼上</div>
+<label>prompt（必填）</label><div class="in ph" style="height:150px">用 {名稱} 可以做出填空欄位</div>
+<label>標題</label><div class="in ph">不填會自動取前幾個字</div>
+<label>圖片（可不放，只存本機）</label><div class="in ph" style="height:110px;display:grid;place-items:center;border-style:dashed">＋ 從相簿選一張</div>
+<label>標籤</label><div class="chips" style="margin:0"><div class="chip on">人像</div><div class="chip">商品</div><div class="chip">插畫</div><div class="chip">＋ 自訂</div></div>
+<label>來源連結</label><div class="in ph">https://</div>
+<div class="btn">儲存</div>
+</div></div></section>
+<section><div class="label">⑤ 設定</div><div class="phone"><div class="pad"><h1>‹ 設定</h1><div class="note">資料只存在這支手機的這個瀏覽器，不會上傳。換手機或清除瀏覽資料前，請先匯出備份。</div><div class="item"><div>匯出備份<small>存成一個檔案</small></div><span>›</span></div><div class="item"><div>匯入備份<small>從檔案還原</small></div><span>›</span></div><div class="item"><div>加到主畫面<small>像 App 一樣開啟</small></div><span>›</span></div><div class="item"><div>☕ 請我喝杯咖啡<small>提供連結後才會顯示</small></div><span>›</span></div></div></div></section>
+</div></body></html>
