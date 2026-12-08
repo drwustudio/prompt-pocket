@@ -4,6 +4,14 @@ import { repository } from '../core/repository';
 import { BACKUP_LIMIT, buildBackup, parseBackup } from '../modules/backup/backup';
 import { SUPPORT_URL } from '../modules/support/config';
 import { toast } from '../ui/toast';
+import androidGuide from './guide/android.webp';
+import iosGuide from './guide/ios.webp';
+
+// 圖解由配圖員產生，圖上不放字，步驟文字放這裡。
+const GUIDES = [
+  { name: 'iPhone・Safari', image: iosGuide, steps: ['分享', '加入主畫面', '完成'], alt: '點下方分享鈕，再點加入主畫面，圖示就出現在主畫面', hint: '看不到分享鈕？先點「⋯」' },
+  { name: 'Android・Chrome', image: androidGuide, steps: ['選單 ⋮', '加到主畫面', '完成'], alt: '點右上角三點選單，再點加到主畫面，圖示就出現在主畫面', hint: '' },
+];
 
 export function SettingsPage({ onBack, onTags }: { onBack: () => void; onTags: () => void }) {
   const [busy, setBusy] = useState(false);
@@ -88,9 +96,19 @@ export function SettingsPage({ onBack, onTags }: { onBack: () => void; onTags: (
 
       <details className="item glass">
         <summary>加到主畫面</summary>
-        <small>iPhone：用 Safari 開啟 → 分享按鈕 →「加入主畫面」。</small>
-        <small>Android：用 Chrome 開啟 → 右上角選單 →「加到主畫面」。</small>
-        <small>主畫面版和瀏覽器版的資料可能分開存放，請先匯出備份，加入後再匯入。</small>
+        {GUIDES.map((guide) => (
+          <figure className="guide" key={guide.name}>
+            <figcaption>{guide.name}</figcaption>
+            <img src={guide.image} alt={guide.alt} width="1080" height="720" loading="lazy" />
+            <ol>
+              {guide.steps.map((step, index) => (
+                <li key={step}>{index + 1}. {step}</li>
+              ))}
+            </ol>
+            {guide.hint && <small>{guide.hint}</small>}
+          </figure>
+        ))}
+        <small>加入前先匯出備份，加入後再匯入。</small>
       </details>
 
       {SUPPORT_URL && (

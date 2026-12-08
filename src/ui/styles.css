@@ -149,3 +149,9 @@ summary { min-height: 24px; }
 .tag-row small { color: var(--muted); margin-right: 4px; }
 .tag-row .field { margin: 0; min-height: 44px; }
 .chip.danger-chip { background: #ff6b5e; color: #1c0805; font-weight: 700; }
+
+/* 加到主畫面圖解：圖片上下留白用裁切收掉 */
+.guide { margin-top: 14px; }
+.guide figcaption { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.guide img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; border-radius: 14px; }
+.guide ol { display: grid; grid-template-columns: repeat(3, 1fr); margin: 6px 0 4px; list-style: none; font-size: 13px; text-align: center; }
