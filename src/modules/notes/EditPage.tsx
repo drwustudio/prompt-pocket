@@ -4,6 +4,7 @@ import { repository } from '../../core/repository';
 import { addTags, cleanTag, orderedTags } from '../../core/tags';
 import { BODY_LIMIT, isWebUrl, type ImageAsset, type PromptNote } from '../../core/types';
 import { toast } from '../../ui/toast';
+import { TagPicker } from './TagPicker';
 
 type Props = { id?: string; onDone: () => void; onDeleted: () => void; onTags: () => void };
 
@@ -13,7 +14,6 @@ export function EditPage({ id, onDone, onDeleted, onTags }: Props) {
   const [form, setForm] = useState({ body: '', title: '', sourceUrl: '' });
   const [tags, setTags] = useState<string[]>([]);
   const [known, setKnown] = useState(() => orderedTags([]));
-  const [adding, setAdding] = useState(false);
   const [newTag, setNewTag] = useState('');
   const [more, setMore] = useState(false);
   const [image, setImage] = useState<ImageAsset>();
@@ -141,35 +141,11 @@ export function EditPage({ id, onDone, onDeleted, onTags }: Props) {
         <button type="button" className="chip glass" onClick={onDone}>取消</button>
       </header>
       <form onSubmit={submit} noValidate>
-        <div className="chips wrap" role="group" aria-label="標籤">
-          {known.map((tag) => (
-            <button type="button" key={tag} className={`chip ${tags.includes(tag) ? 'on' : 'glass'}`} aria-pressed={tags.includes(tag)} onClick={() => toggle(tag)}>
-              {tag}
-            </button>
-          ))}
-          <button type="button" className="chip glass" aria-expanded={adding} onClick={() => setAdding(!adding)}>＋ 新標籤</button>
-          <button type="button" className="chip glass" onClick={onTags}>管理</button>
+        <div className="label-row">
+          <span className="label">標籤</span>
+          <button type="button" className="chip glass small" onClick={onTags}>管理</button>
         </div>
-        {adding && (
-          <div className="inline">
-            <input
-              className="field glass"
-              aria-label="新標籤名稱"
-              placeholder="標籤名稱"
-              maxLength={20}
-              autoFocus
-              value={newTag}
-              onChange={(e) => setNewTag(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
-                  e.preventDefault();
-                  addTag();
-                }
-              }}
-            />
-            <button type="button" className="chip glass" onClick={addTag}>加入</button>
-          </div>
-        )}
+        <TagPicker options={known} selected={tags} text={newTag} onText={setNewTag} onToggle={(tag) => { toggle(tag); setNewTag(''); }} onAdd={addTag} />
 
         <div className="label-row">
           <label className="label" htmlFor="body">prompt</label>

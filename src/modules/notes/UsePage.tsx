@@ -7,6 +7,13 @@ import { useMotion } from '../../ui/motion';
 import { NoteImage } from '../../ui/NoteImage';
 import { toast } from '../../ui/toast';
 
+// 直接叫出 ChatGPT App；chatgpt.com 首頁不會跳 App，要用它指定的入口。沒安裝時 iPhone 到 App Store、Android 回網頁。
+const CHATGPT = /Android/i.test(navigator.userAgent)
+  ? 'intent://chatgpt.com/#Intent;scheme=https;package=com.openai.chatgpt;S.browser_fallback_url=https%3A%2F%2Fchatgpt.com%2F;end'
+  : /iPhone|iPad|iPod/i.test(navigator.userAgent)
+    ? 'https://chatgpt.com/open-app'
+    : 'https://chatgpt.com/';
+
 type Props = { id: string; initial?: PromptNote; onBack: () => void; onEdit: () => void; onMissing: () => void };
 
 export function UsePage({ id, initial, onBack, onEdit, onMissing }: Props) {
@@ -109,7 +116,7 @@ export function UsePage({ id, initial, onBack, onEdit, onMissing }: Props) {
           {copied ? <span className="check">✓ 已複製</span> : '複製 prompt'}
         </button>
         {showManual && <textarea ref={manual} className="field area" readOnly aria-label="手動複製" value={result} />}
-        <a className="btn glass" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">
+        <a className="btn glass" href={CHATGPT} target={CHATGPT.startsWith('intent:') ? undefined : '_blank'} rel="noopener noreferrer">
           開啟 ChatGPT
         </a>
         {note.sourceUrl && (

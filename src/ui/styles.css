@@ -158,3 +158,14 @@ summary { min-height: 24px; }
 .file-chip { display: inline-flex; align-items: center; cursor: pointer; }
 .file-chip:focus-within { outline: 3px solid var(--amber); outline-offset: 2px; }
 .steps { margin: 12px 0 0 20px; font-size: 14px; line-height: 1.9; }
+
+/* 標籤下拉 */
+.combo .chips { margin-bottom: 0; }
+.combo-box { position: relative; }
+.combo-box .field { padding-right: 52px; }
+.combo-toggle { position: absolute; right: 2px; top: 8px; width: 46px; height: 44px; }
+.combo-toggle::after { content: ""; position: absolute; left: 19px; top: 15px; width: 8px; height: 8px; border: solid var(--muted); border-width: 0 2px 2px 0; rotate: 45deg; }
+.combo-toggle[aria-expanded="true"]::after { top: 20px; rotate: 225deg; }
+.menu { display: grid; max-height: 264px; overflow-y: auto; margin-top: 6px; padding: 6px; border-radius: 18px; }
+.menu button { display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 12px; text-align: left; }
+.menu button[aria-pressed="true"] { background: var(--fill); font-weight: 700; }
