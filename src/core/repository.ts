@@ -8,14 +8,19 @@ const db = new Dexie('prompt-pocket') as Dexie & {
   images: EntityTable<ImageAsset, 'id'>;
 };
 db.version(1).stores({ notes: 'id', images: 'id' });
-db.version(2)
+db.version(2).stores({ notes: 'id', images: 'id' });
+// 第 3 版：「拍什麼」「怎麼用」併進單一標籤。
+db.version(3)
   .stores({ notes: 'id', images: 'id' })
   .upgrade((tx) =>
     tx
       .table('notes')
       .toCollection()
       .modify((note) => {
-        Object.assign(note, upgradeNote(note));
+        const upgraded = upgradeNote(note);
+        delete note.category;
+        delete note.mode;
+        Object.assign(note, upgraded);
       }),
   );
 // 只在第一次建立資料庫時放範例，使用者刪掉就不會再出現。
@@ -64,6 +69,15 @@ export const repository: NoteRepository = {
   },
   async markUsed(id) {
     await db.notes.update(id, { lastUsedAt: now() });
+    changed();
+  },
+  async retag(change) {
+    await db.transaction('rw', db.notes, async () => {
+      for (const note of await db.notes.toArray()) {
+        const tags = [...new Set(change(note.tags))];
+        if (JSON.stringify(tags) !== JSON.stringify(note.tags)) await db.notes.update(note.id, { tags, updatedAt: now() });
+      }
+    });
     changed();
   },
   async dump() {

@@ -35,13 +35,15 @@ describe('備份檔', () => {
     expect(notes[0].body).toBe(examples[0].body);
     expect(new Uint8Array(await images[0].blob.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]));
   });
-  it('舊版備份的第一個標籤轉成「拍什麼」，新版原樣保留', async () => {
-    const old = { ...examples[0], schemaVersion: 1, category: undefined, mode: undefined, tags: ['人像', '底片'] };
-    const [upgraded] = parseBackup(await buildBackup([old as never], [])).notes;
-    expect([upgraded.category, upgraded.tags]).toEqual(['人像', ['底片']]);
-    const unsorted = { ...examples[0], category: undefined, tags: ['底片'] };
-    const [kept] = parseBackup(await buildBackup([unsorted], [])).notes;
-    expect([kept.category, kept.tags, kept.mode]).toEqual([undefined, ['底片'], 'new']);
+  it('舊版備份的分類與用法併進標籤，新版原樣保留', async () => {
+    const v1 = { ...examples[0], schemaVersion: 1, tags: ['人像', '底片'] };
+    const v2 = { ...examples[0], schemaVersion: 2, category: '人像', mode: 'edit', tags: ['底片'] };
+    const [a, b] = parseBackup(await buildBackup([v1, v2] as never, [])).notes;
+    expect(a.tags).toEqual(['人像', '底片']);
+    expect(b.tags).toEqual(['人像', '改照片', '底片']);
+    expect(b).not.toHaveProperty('category');
+    const [kept] = parseBackup(await buildBackup([{ ...examples[0], tags: ['底片'] }], [])).notes;
+    expect([kept.schemaVersion, kept.tags]).toEqual([3, ['底片']]);
   });
   it('拒絕不相干的檔案與危險連結', async () => {
     expect(() => parseBackup('{}')).toThrow();

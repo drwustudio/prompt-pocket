@@ -5,7 +5,7 @@ import { BACKUP_LIMIT, buildBackup, parseBackup } from '../modules/backup/backup
 import { SUPPORT_URL } from '../modules/support/config';
 import { toast } from '../ui/toast';
 
-export function SettingsPage({ onBack }: { onBack: () => void }) {
+export function SettingsPage({ onBack, onTags }: { onBack: () => void; onTags: () => void }) {
   const [busy, setBusy] = useState(false);
   const [importError, setImportError] = useState('');
   const [lastBackup, setLastBackup] = useState(() => getPref('lastBackupAt'));
@@ -71,6 +71,10 @@ export function SettingsPage({ onBack }: { onBack: () => void }) {
       </header>
       <p className="note-box glass">資料只存在這支手機的這個瀏覽器，不會上傳。換手機或清除瀏覽資料前，請先匯出備份。</p>
 
+      <button type="button" className="item glass" onClick={onTags}>
+        管理標籤
+        <small>新增、改名、刪除</small>
+      </button>
       <button type="button" className="item glass" onClick={exportBackup} disabled={busy}>
         匯出備份
         <small>上次備份：{lastBackup ? new Date(lastBackup).toLocaleDateString('zh-TW') : '尚未備份'}</small>

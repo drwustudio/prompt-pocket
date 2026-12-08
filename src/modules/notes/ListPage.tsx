@@ -1,40 +1,42 @@
 import gsap from 'gsap';
-import { useEffect, useRef, useState, type UIEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { getPref, setPref } from '../../core/prefs';
 import { onDataChange, repository } from '../../core/repository';
-import { MODE_LABEL, noteTitle, UNSORTED, type NoteMode, type PromptNote } from '../../core/types';
-import { variableNames } from '../../core/variables';
-import { motionOk, useMotion } from '../../ui/motion';
+import { orderedTags } from '../../core/tags';
+import { noteTitle, UNSORTED, type PromptNote } from '../../core/types';
+import { useMotion } from '../../ui/motion';
 import { NoteImage } from '../../ui/NoteImage';
 
 const DAY = 86_400_000;
 const olderThan = (iso: string | null, days: number) => !iso || Date.now() - Date.parse(iso) > days * DAY;
 
-// 進場動畫一次瀏覽只播一遍；返回清單時沿用上次資料與搜尋條件。
+type View = 'list' | 'grid';
+
+// 進場動畫一次瀏覽只播一遍；返回清單時沿用上次資料與篩選條件。
 let cache: PromptNote[] | null = null;
 let played = false;
 let lastText = '';
-let lastMode: NoteMode | '' = '';
+let lastTag = '';
 
-const FILTERS: [NoteMode | '', string][] = [['', '全部'], ['edit', MODE_LABEL.edit], ['new', MODE_LABEL.new]];
+const hasTag = (note: PromptNote, tag: string) => (tag === UNSORTED ? note.tags.length === 0 : note.tags.includes(tag));
 
-/** 滑動底片時，畫格依速度微微傾斜再回正。 */
-function lean(event: UIEvent<HTMLUListElement>) {
-  const strip = event.currentTarget;
-  const delta = strip.scrollLeft - Number(strip.dataset.x ?? 0);
-  strip.dataset.x = String(strip.scrollLeft);
-  if (!delta || !motionOk()) return;
-  const frames = strip.children;
-  gsap.set(frames, { skewX: gsap.utils.clamp(-5, 5, delta * -0.18) });
-  // 只能覆蓋 skewX：用 overwrite: true 會連進場動畫一起取消，畫格就一直看不見。
-  gsap.to(frames, { skewX: 0, duration: 0.6, ease: 'power3.out', overwrite: 'auto' });
+function Tags({ note }: { note: PromptNote }) {
+  return note.tags.length ? (
+    <span className="pills">
+      {note.tags.map((tag) => (
+        <span className="pill" key={tag}>{tag}</span>
+      ))}
+    </span>
+  ) : null;
 }
 
 export function ListPage({ onOpen, onNew, onSettings }: { onOpen: (id: string) => void; onNew: () => void; onSettings: () => void }) {
   const [notes, setNotes] = useState(cache);
   const [failed, setFailed] = useState(false);
   const [query, setQuery] = useState(lastText);
-  const [mode, setMode] = useState(lastMode);
+  const [tag, setTag] = useState(lastTag);
+  const [view, setView] = useState<View>(() => (getPref('view') === 'grid' ? 'grid' : 'list'));
+  const [grouped, setGrouped] = useState(() => getPref('grouped') === '1');
   const [snoozed, setSnoozed] = useState(() => !olderThan(getPref('reminderSnoozedAt'), 7));
   const [animate] = useState(() => !played);
   const root = useRef<HTMLElement>(null);
@@ -57,8 +59,8 @@ export function ListPage({ onOpen, onNew, onSettings }: { onOpen: (id: string) =
   }, [notes]);
   useEffect(() => {
     lastText = query;
-    lastMode = mode;
-  }, [query, mode]);
+    lastTag = tag;
+  }, [query, tag]);
 
   useMotion(
     root,
@@ -68,46 +70,90 @@ export function ListPage({ onOpen, onNew, onSettings }: { onOpen: (id: string) =
       gsap
         .timeline({ defaults: { ease: 'expo.out', clearProps } })
         .from('.head > *', { y: 24, autoAlpha: 0, duration: 0.7, stagger: 0.07 })
-        .from('.roll', { y: 30, autoAlpha: 0, duration: 0.8, stagger: 0.12 }, '-=0.5')
-        .from('.frame', { x: 90, autoAlpha: 0, duration: 0.9, stagger: 0.06 }, '<')
-        .from('.shutter', { scale: 0.4, autoAlpha: 0, duration: 0.6, ease: 'back.out(1.8)' }, '-=0.7');
+        .from('.row, .tile', { y: 30, autoAlpha: 0, duration: 0.8, stagger: 0.05 }, '-=0.4')
+        .from('.fab', { scale: 0.7, autoAlpha: 0, duration: 0.6, ease: 'back.out(1.8)' }, '-=0.6');
     },
     [Boolean(notes)],
   );
 
   const all = notes ?? [];
   const text = query.trim().toLowerCase();
-  const visible = all.filter(
-    (n) => (!mode || n.mode === mode) && (!text || [n.title, n.body, n.category ?? '', ...n.tags].join('\n').toLowerCase().includes(text)),
-  );
-  const rolls = new Map<string, PromptNote[]>();
-  for (const note of visible) {
-    const name = note.category ?? UNSORTED;
-    rolls.set(name, [...(rolls.get(name) ?? []), note]);
-  }
-  // 未分類排最前面，提醒整理。
-  const sorted = [...rolls].sort(([a], [b]) => Number(b === UNSORTED) - Number(a === UNSORTED));
+  const visible = all.filter((n) => (!tag || hasTag(n, tag)) && (!text || [n.title, n.body, ...n.tags].join('\n').toLowerCase().includes(text)));
+
+  // 有筆記在用的標籤才列出；沒有標籤的筆記歸「未分類」。
+  const used = new Set(all.flatMap((n) => n.tags));
+  const chips = [...(all.some((n) => n.tags.length === 0) ? [UNSORTED] : []), ...orderedTags([...used]).filter((t) => used.has(t))];
+  const sections = grouped
+    ? chips.filter((t) => !tag || t === tag).map((t) => [t, visible.filter((n) => hasTag(n, t))] as const).filter(([, list]) => list.length)
+    : [];
+
   const lastBackup = getPref('lastBackupAt');
   const remind = !snoozed && all.filter((n) => !n.isExample).length >= 5 && olderThan(lastBackup, 30);
-  const cover = all.find((n) => n.imageId) ?? all[0];
+
+  const chooseView = (next: View) => {
+    setView(next);
+    setPref('view', next);
+  };
+  const toggleGrouped = (on: boolean) => {
+    setGrouped(on);
+    setPref('grouped', on ? '1' : '0');
+  };
+
+  const items = (list: PromptNote[]) =>
+    view === 'grid' ? (
+      <div className="tiles">
+        {list.map((note) => (
+          <button type="button" className="tile" key={note.id} onClick={() => onOpen(note.id)} aria-label={noteTitle(note)}>
+            <NoteImage note={note} className="cover" />
+            {note.tags.length > 0 && (
+              <span className="caption glass">
+                <Tags note={note} />
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+    ) : (
+      <div className="rows">
+        {list.map((note) => (
+          <button type="button" className="row glass" key={note.id} onClick={() => onOpen(note.id)}>
+            <NoteImage note={note} className="thumb" />
+            <span className="row-text">
+              <strong>{noteTitle(note)}</strong>
+              <Tags note={note} />
+            </span>
+          </button>
+        ))}
+      </div>
+    );
 
   return (
     <main className="list-page" ref={root}>
-      {cover && <NoteImage note={cover} className="ambient" shared={false} />}
-
       <header className="head">
         <div className="top">
           <h1>收藏庫</h1>
           <button type="button" className="chip glass" onClick={onSettings}>設定</button>
         </div>
-        <p className="status">僅存於本機 · 上次備份：{lastBackup ? new Date(lastBackup).toLocaleDateString('zh-TW') : '尚未備份'}</p>
-        <input className="field glass search" type="search" aria-label="搜尋筆記" placeholder="搜尋標題、內容、風格" value={query} onChange={(e) => setQuery(e.target.value)} />
-        <div className="seg glass" role="group" aria-label="怎麼用">
-          {FILTERS.map(([value, label]) => (
-            <button type="button" key={label} className={mode === value ? 'on' : ''} aria-pressed={mode === value} onClick={() => setMode(value)}>
-              {label}
+        <input className="field glass search" type="search" aria-label="搜尋筆記" placeholder="搜尋" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <div className="filters" role="group" aria-label="標籤">
+          {['', ...chips].map((name) => (
+            <button type="button" key={name} className={`chip ${tag === name ? 'on' : 'glass'}`} aria-pressed={tag === name} onClick={() => setTag(name)}>
+              {name || '全部'}
             </button>
           ))}
+        </div>
+        <div className="toolbar">
+          <div className="seg glass" role="group" aria-label="顯示方式">
+            {([['list', '清單'], ['grid', '圖像']] as const).map(([value, label]) => (
+              <button type="button" key={value} className={view === value ? 'on' : ''} aria-pressed={view === value} onClick={() => chooseView(value)}>
+                {label}
+              </button>
+            ))}
+          </div>
+          <label className="switch">
+            依標籤分區
+            <input type="checkbox" checked={grouped} onChange={(e) => toggleGrouped(e.target.checked)} />
+          </label>
         </div>
       </header>
 
@@ -139,47 +185,39 @@ export function ListPage({ onOpen, onNew, onSettings }: { onOpen: (id: string) =
         <p className="empty">讀取中…</p>
       ) : visible.length === 0 ? (
         <div className="empty">
-          <p>{all.length ? '沒有符合的筆記。' : '收藏庫還是空的，把看到的好 prompt 貼進來吧。'}</p>
-          <button type="button" className="btn glass" onClick={all.length ? () => { setQuery(''); setMode(''); } : onNew}>
-            {all.length ? '清除搜尋條件' : '貼上第一組'}
+          <p>{all.length ? '沒有符合的筆記。' : '收藏庫還是空的。'}</p>
+          <button
+            type="button"
+            className="btn glass"
+            onClick={
+              all.length
+                ? () => {
+                    setQuery('');
+                    setTag('');
+                  }
+                : onNew
+            }
+          >
+            {all.length ? '清除條件' : '新增第一則'}
           </button>
         </div>
-      ) : (
-        sorted.map(([tag, list]) => (
-          <section className="roll" key={tag}>
+      ) : grouped ? (
+        sections.map(([name, list]) => (
+          <section className="group" key={name}>
             <h2>
-              {tag}
-              <span>{String(list.length).padStart(2, '0')} 張</span>
+              {name}
+              <span>{list.length}</span>
             </h2>
-            <div className="film">
-              <ul className="strip" onScroll={lean}>
-                {list.map((note) => {
-                  const blanks = variableNames(note.body).length;
-                  return (
-                    <li className="frame" key={note.id}>
-                      <button type="button" onClick={() => onOpen(note.id)}>
-                        <NoteImage note={note} className="neg" />
-                        {note.mode && <span className="badge glass">{MODE_LABEL[note.mode]}</span>}
-                        <span className="caption glass">
-                          <strong>{noteTitle(note)}</strong>
-                          <small>{blanks ? `${blanks} 個填空` : '直接複製'}</small>
-                        </span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
+            {items(list)}
           </section>
         ))
+      ) : (
+        items(visible)
       )}
 
-      <div className="dock">
-        <button type="button" className="shutter" onClick={onNew} aria-label="新增筆記">
-          <span />
-        </button>
-        <small>新增</small>
-      </div>
+      <button type="button" className="fab" onClick={onNew}>
+        <span aria-hidden="true">＋</span> 新增
+      </button>
     </main>
   );
 }

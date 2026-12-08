@@ -1,7 +1,7 @@
 import gsap from 'gsap';
 import { useEffect, useRef, useState } from 'react';
 import { repository } from '../../core/repository';
-import { MODE_LABEL, noteTitle, UNSORTED, type PromptNote } from '../../core/types';
+import { noteTitle, TAG_EDIT, UNSORTED, type PromptNote } from '../../core/types';
 import { fillPrompt, splitPrompt, variableNames } from '../../core/variables';
 import { useMotion } from '../../ui/motion';
 import { NoteImage } from '../../ui/NoteImage';
@@ -85,8 +85,8 @@ export function UsePage({ id, initial, onBack, onEdit, onMissing }: Props) {
       </div>
       <div className="panel glass">
         <h1>{noteTitle(note)}</h1>
-        <p className="meta">{[note.category ?? UNSORTED, note.mode && MODE_LABEL[note.mode], ...note.tags].filter(Boolean).join(' · ')}</p>
-        {note.mode === 'edit' && <p className="remind">這則要改照片：到 ChatGPT 後，先上傳你的照片，再貼上。</p>}
+        <p className="meta">{note.tags.join(' · ') || UNSORTED}</p>
+        {note.tags.includes(TAG_EDIT) && <p className="remind">這則要改照片：到 ChatGPT 後，先上傳你的照片，再貼上。</p>}
         <p className="prompt">
           {splitPrompt(note.body).map((s, i) =>
             s.variable ? (

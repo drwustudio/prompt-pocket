@@ -35,11 +35,11 @@ function readNote(raw: unknown): PromptNote {
   if (!isDate(createdAt) || !isDate(updatedAt)) return fail('備份裡有筆記的時間格式錯誤');
   return upgradeNote({
     id,
-    schemaVersion: raw.schemaVersion === 2 ? 2 : 1,
+    schemaVersion: typeof raw.schemaVersion === 'number' ? raw.schemaVersion : 1,
     title,
     body,
     tags: tags as string[],
-    mode: raw.mode === 'edit' || raw.mode === 'new' ? raw.mode : undefined,
+    mode: isText(raw.mode, 10) ? raw.mode : undefined,
     category: optional(raw.category, (v): v is string => isText(v, 20)),
     createdAt,
     updatedAt,

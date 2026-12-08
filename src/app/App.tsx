@@ -8,13 +8,14 @@ import { useMotion } from '../ui/motion';
 import { ToastHost, toast } from '../ui/toast';
 import { back, go, home, replace, usePath } from './nav';
 import { SettingsPage } from './SettingsPage';
+import { TagsPage } from '../modules/notes/TagsPage';
 
 const IN_APP = /\bLine\/|FBAN|FBAV|Instagram/i.test(navigator.userAgent);
 
 function Page() {
   const [, section, id] = usePath().split('/');
-  if (section === 'new') return <EditPage key="new" onDone={() => back()} onDeleted={home} />;
-  if (section === 'edit' && id) return <EditPage key={id} id={id} onDone={() => back()} onDeleted={home} />;
+  if (section === 'new') return <EditPage key="new" onDone={() => back()} onDeleted={home} onTags={() => go('/tags')} />;
+  if (section === 'edit' && id) return <EditPage key={id} id={id} onDone={() => back()} onDeleted={home} onTags={() => go('/tags')} />;
   if (section === 'p' && id) {
     return (
       <UsePage
@@ -30,7 +31,8 @@ function Page() {
       />
     );
   }
-  if (section === 'settings') return <SettingsPage onBack={() => back()} />;
+  if (section === 'settings') return <SettingsPage onBack={() => back()} onTags={() => go('/tags')} />;
+  if (section === 'tags') return <TagsPage onBack={() => back()} />;
   return <ListPage onOpen={(noteId) => go(`/p/${noteId}`)} onNew={() => go('/new')} onSettings={() => go('/settings')} />;
 }
 

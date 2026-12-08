@@ -1,5 +1,5 @@
 // 小設定放 localStorage；讀寫失敗（例如被封鎖）不影響主要功能。
-type Key = 'welcomed' | 'lastBackupAt' | 'reminderSnoozedAt';
+type Key = 'welcomed' | 'lastBackupAt' | 'reminderSnoozedAt' | 'tags' | 'view' | 'grouped';
 
 export function getPref(key: Key): string | null {
   try {

@@ -1,16 +1,14 @@
-export type NoteMode = 'edit' | 'new';
-export const MODE_LABEL: Record<NoteMode, string> = { edit: '改照片', new: '生新圖' };
+/** 預設標籤裡有兩個有特殊用途：「改照片」的筆記使用時會提醒先上傳照片。 */
+export const TAG_EDIT = '改照片';
+export const TAG_NEW = '生新圖';
+export const UNSORTED = '未分類';
 
 export interface PromptNote {
   id: string;
-  schemaVersion: 2;
+  schemaVersion: 3;
   title: string;
   body: string;
-  /** 怎麼用：edit 要上傳自己的照片，new 貼上就能用。 */
-  mode?: NoteMode;
-  /** 拍什麼；沒選就是未分類。 */
-  category?: string;
-  /** 風格標籤。 */
+  /** 使用者自己的標籤，可多選；沒有標籤就是未分類。 */
   tags: string[];
   imageId?: string;
   sourceUrl?: string;
@@ -38,6 +36,8 @@ export interface NoteRepository {
   remove(id: string): Promise<void>;
   restore(id: string): Promise<void>;
   markUsed(id: string): Promise<void>;
+  /** 改名、合併或刪除標籤：對每筆筆記的標籤套用同一個轉換。 */
+  retag(change: (tags: string[]) => string[]): Promise<void>;
   /** 備份用：含已刪除標記的全部資料。 */
   dump(): Promise<{ notes: PromptNote[]; images: ImageAsset[] }>;
   /** 匯入：回傳實際寫入的筆數。 */
@@ -45,16 +45,21 @@ export interface NoteRepository {
 }
 
 export const BODY_LIMIT = 8000;
-export const UNSORTED = '未分類';
-
-/** 第一版的筆記：第一個標籤當「拍什麼」，其餘留作風格。 */
-export function upgradeNote(note: Omit<PromptNote, 'schemaVersion'> & { schemaVersion: number }): PromptNote {
-  if (note.schemaVersion === 2) return { ...note, schemaVersion: 2 };
-  const [category, ...tags] = note.tags;
-  return { ...note, schemaVersion: 2, category, tags };
-}
 
 export const noteTitle = (note: Pick<PromptNote, 'title' | 'body'>) =>
   note.title.trim() || note.body.trim().slice(0, 20);
 
 export const isWebUrl = (value: string) => /^https?:\/\/\S+$/i.test(value);
+
+type LegacyNote = Omit<PromptNote, 'schemaVersion'> & { schemaVersion: number; category?: string; mode?: string };
+
+/**
+ * 舊版筆記轉成單一標籤：第 1 版第一個標籤是「拍什麼」；
+ * 第 2 版另有「拍什麼」「怎麼用」兩個欄位，都併進標籤。
+ */
+export function upgradeNote(raw: LegacyNote): PromptNote {
+  const { category, mode, ...note } = raw;
+  const legacy = raw.schemaVersion < 3 ? [category, mode === 'edit' ? TAG_EDIT : mode === 'new' ? TAG_NEW : undefined] : [];
+  const tags = [...new Set([...legacy.filter((t): t is string => Boolean(t)), ...raw.tags])];
+  return { ...note, schemaVersion: 3, tags };
+}
