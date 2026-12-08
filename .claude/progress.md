@@ -11,4 +11,4 @@
 - [ ] 業主手機試用，記下「存」卡在哪
 - [ ] 評估 Supabase（試用後決定）
 - [ ] 業主同意後併入 main
-- [ ] 上線（待指定部署帳號）
+- [x] 試用上線：https://drwustudio.github.io/prompt-pocket/（gh-pages 分支放建置成品，改版後要重新發布）
