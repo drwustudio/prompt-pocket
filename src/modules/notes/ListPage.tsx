@@ -7,6 +7,8 @@ import { noteTitle, UNSORTED, type PromptNote } from '../../core/types';
 import { Icon } from '../../ui/Icon';
 import { useMotion } from '../../ui/motion';
 import { NoteImage } from '../../ui/NoteImage';
+import { toast } from '../../ui/toast';
+import { importBackup, isStandalone } from '../backup/transfer';
 
 const DAY = 86_400_000;
 const olderThan = (iso: string | null, days: number) => !iso || Date.now() - Date.parse(iso) > days * DAY;
@@ -40,6 +42,7 @@ export function ListPage({ onOpen, onNew, onSettings }: { onOpen: (id: string) =
   const [grouped, setGrouped] = useState(() => getPref('grouped') === '1');
   const [snoozed, setSnoozed] = useState(() => !olderThan(getPref('reminderSnoozedAt'), 7));
   const [animate] = useState(() => !played);
+  const [moveSkipped, setMoveSkipped] = useState(() => getPref('moveDismissed') === '1');
   const root = useRef<HTMLElement>(null);
 
   const load = () =>
@@ -91,6 +94,19 @@ export function ListPage({ onOpen, onNew, onSettings }: { onOpen: (id: string) =
 
   const lastBackup = getPref('lastBackupAt');
   const remind = !snoozed && all.filter((n) => !n.isExample).length >= 5 && olderThan(lastBackup, 30);
+
+  // 主畫面版第一次打開是空的，容易以為資料不見了。
+  const offerImport = Boolean(notes) && !moveSkipped && isStandalone() && all.every((n) => n.isExample);
+  const importHere = async (input: HTMLInputElement) => {
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    try {
+      toast(await importBackup(file));
+    } catch (error) {
+      toast((error as Error).message);
+    }
+  };
 
   const chooseView = (next: View) => {
     setView(next);
@@ -159,6 +175,28 @@ export function ListPage({ onOpen, onNew, onSettings }: { onOpen: (id: string) =
           <input className="field glass search" type="search" aria-label="搜尋筆記" placeholder="搜尋" value={query} onChange={(e) => setQuery(e.target.value)} />
         </div>
       </header>
+
+      {offerImport && (
+        <div className="note-box glass inset">
+          <p>在瀏覽器存過資料？匯入備份就回來了。</p>
+          <div className="row-buttons">
+            <label className="chip on file-chip">
+              匯入備份
+              <input type="file" accept=".json,application/json" className="visually-hidden" onChange={(e) => importHere(e.target)} />
+            </label>
+            <button
+              type="button"
+              className="chip glass"
+              onClick={() => {
+                setPref('moveDismissed', '1');
+                setMoveSkipped(true);
+              }}
+            >
+              不用
+            </button>
+          </div>
+        </div>
+      )}
 
       {remind && (
         <div className="note-box glass inset">

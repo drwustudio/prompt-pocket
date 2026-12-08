@@ -155,3 +155,6 @@ summary { min-height: 24px; }
 .guide figcaption { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
 .guide img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; border-radius: 14px; }
 .guide ol { display: grid; grid-template-columns: repeat(3, 1fr); margin: 6px 0 4px; list-style: none; font-size: 13px; text-align: center; }
+.file-chip { display: inline-flex; align-items: center; cursor: pointer; }
+.file-chip:focus-within { outline: 3px solid var(--amber); outline-offset: 2px; }
+.steps { margin: 12px 0 0 20px; font-size: 14px; line-height: 1.9; }

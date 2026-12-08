@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { useRef, useState } from 'react';
 import { getPref, setPref } from '../core/prefs';
+import { isStandalone } from '../modules/backup/transfer';
 import { EditPage } from '../modules/notes/EditPage';
 import { cachedNote, ListPage } from '../modules/notes/ListPage';
 import { UsePage } from '../modules/notes/UsePage';
@@ -64,6 +65,7 @@ export function App() {
               圖片和 prompt 存在這支手機的這個瀏覽器，<mark>不會上傳</mark>。
             </p>
             <p>清除瀏覽資料會一起刪除，請定期備份。</p>
+            {!isStandalone() && <p>想用主畫面版，請先加到主畫面再開始存。</p>}
             <button
               type="button"
               className="btn primary"
