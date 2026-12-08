@@ -1,0 +1,96 @@
+import { useEffect, useRef, useState } from 'react';
+import { repository } from '../../core/repository';
+import { noteTitle, type PromptNote } from '../../core/types';
+import { fillPrompt, splitPrompt, variableNames } from '../../core/variables';
+import { NoteImage } from '../../ui/NoteImage';
+import { toast } from '../../ui/toast';
+
+type Props = { id: string; initial?: PromptNote; onBack: () => void; onEdit: () => void; onMissing: () => void };
+
+export function UsePage({ id, initial, onBack, onEdit, onMissing }: Props) {
+  const [note, setNote] = useState(initial);
+  const [values, setValues] = useState<Record<string, string>>({});
+  const [copied, setCopied] = useState(0);
+  const manual = useRef<HTMLTextAreaElement>(null);
+  const [showManual, setShowManual] = useState(false);
+
+  useEffect(() => {
+    repository.get(id).then((found) => (found ? setNote(found) : onMissing()), onMissing);
+  }, [id]);
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(0), 1600);
+    return () => clearTimeout(timer);
+  }, [copied]);
+  useEffect(() => {
+    if (showManual) manual.current?.select();
+  }, [showManual]);
+
+  if (!note) return <main className="page"><p className="empty">讀取中…</p></main>;
+
+  const names = variableNames(note.body);
+  const result = fillPrompt(note.body, values);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(result);
+    } catch {
+      setShowManual(true);
+      toast('無法自動複製，請長按下方文字手動複製');
+      return;
+    }
+    setShowManual(false);
+    setCopied(Date.now());
+    const blank = names.filter((n) => !values[n]?.trim());
+    if (blank.length) toast(`已複製，但「${blank.join('、')}」還沒填`);
+    repository.markUsed(note.id).catch(() => {});
+  };
+
+  return (
+    <main className="use-page">
+      <div className="hero-wrap">
+        <NoteImage note={note} className="hero" />
+        <button type="button" className="round left" aria-label="返回" onClick={onBack}>‹</button>
+        <button type="button" className="round right" onClick={onEdit}>編輯</button>
+      </div>
+      <div className="page">
+        <h1>{noteTitle(note)}</h1>
+        <p className="prompt">
+          {splitPrompt(note.body).map((s, i) =>
+            s.variable ? (
+              <mark key={i} className={values[s.variable]?.trim() ? 'filled' : ''}>
+                {values[s.variable]?.trim() || s.text}
+              </mark>
+            ) : (
+              <span key={i}>{s.text}</span>
+            ),
+          )}
+        </p>
+        {names.map((name) => (
+          <label key={name} className="label">
+            {name}
+            <input className="field" value={values[name] ?? ''} onChange={(e) => setValues({ ...values, [name]: e.target.value })} />
+          </label>
+        ))}
+
+        <div className="copy-wrap">
+          <button type="button" className={`btn primary ${copied ? 'done' : ''}`} onClick={copy}>
+            {copied ? <span className="check">✓ 已複製</span> : '複製 prompt'}
+          </button>
+          {copied > 0 && (
+            <span className="burst" key={copied} aria-hidden="true">
+              {Array.from({ length: 10 }, (_, i) => <i key={i} style={{ rotate: `${i * 36}deg` }} />)}
+            </span>
+          )}
+        </div>
+        {showManual && <textarea ref={manual} className="field area" readOnly aria-label="手動複製" value={result} />}
+        <a className="btn ghost" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">
+          開啟 ChatGPT，貼上即可
+        </a>
+        {note.sourceUrl && (
+          <a className="source" href={note.sourceUrl} target="_blank" rel="noopener noreferrer">查看來源</a>
+        )}
+      </div>
+    </main>
+  );
+}
